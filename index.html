@@ -1,0 +1,900 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>AS Physics Hub</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: same contest shell as the chemistry site. Indigo and amber palette for physics. Notes on the left rail, timed practice as a focused exam screen, and a saved list of solved questions. */
+:root{
+  --bg:#eef0f8; --surface:#ffffff; --ink:#121733; --muted:#56608a; --line:#d7dcf0;
+  --bar:#141a45; --bar-ink:#ffffff; --brand:#3446c4; --act:#3446c4; --accent:#2f8a45; --accent-soft:#e0f3e5;
+  --gold:#a86d00; --gold-soft:#fdf0cf; --danger:#c4443a; --danger-soft:#fbe4e1; --info-soft:#e4e8fb;
+  --paper:#ffffff; --paper-ink:#000;
+  --f-head:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0e1e; --surface:#131833; --ink:#e6e9fb; --muted:#98a3d6; --line:#262d57;
+  --bar:#0a0d26; --brand:#8da2ff; --act:#5a6cf0; --accent:#6fcf86; --accent-soft:#14321f;
+  --gold:#f2c14e; --gold-soft:#3a3010; --danger:#ee7a70; --danger-soft:#3b1b19; --info-soft:#1a2150; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b0e1e; --surface:#131833; --ink:#e6e9fb; --muted:#98a3d6; --line:#262d57;
+  --bar:#0a0d26; --brand:#8da2ff; --act:#5a6cf0; --accent:#6fcf86; --accent-soft:#14321f;
+  --gold:#f2c14e; --gold-soft:#3a3010; --danger:#ee7a70; --danger-soft:#3b1b19; --info-soft:#1a2150; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bar)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance}
+h3{font-size:16px;margin:20px 0 6px}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--brand)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bar);color:var(--bar-ink)}
+.bar::after{content:"";display:block;height:3px;background:linear-gradient(90deg,#5b6cf0 0 33.3%,#29b6f6 33.3% 66.6%,#ffb300 66.6%)}
+.bar .wrap{display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:wrap;padding-block:6px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-head);font-weight:700;font-size:18px;color:inherit;text-decoration:none}
+.logo{width:30px;height:30px;border-radius:8px;background:#ffb300;color:#141a45;display:grid;place-items:center;font-family:var(--f-head);font-weight:700;font-size:14px}
+.tabs{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto}
+.tabs a{color:#c9d0f2;text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:500;white-space:nowrap}
+.tabs a:hover{background:rgba(255,255,255,.08);color:#fff}
+.tabs a[aria-current="page"]{background:rgba(255,255,255,.15);color:#fff}
+.clock{font-family:var(--f-mono);font-weight:700;font-size:18px;display:none;align-items:center;gap:8px;padding:5px 12px;border-radius:8px;background:rgba(255,255,255,.1);font-variant-numeric:tabular-nums}
+.clock.on{display:flex}.clock small{font:500 11px var(--f-body);opacity:.75;text-transform:uppercase;letter-spacing:.08em}
+.clock.low{background:var(--danger)}
+.banner{padding-block:24px 6px}.banner h1{font-size:clamp(24px,4vw,34px);line-height:1.15}
+.banner p{margin:6px 0 0;color:var(--muted);max-width:66ch}
+main{padding-block:14px 56px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}.pad{padding:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink);display:inline-block}
+.btn:hover{border-color:var(--brand)}
+.btn.primary{background:var(--act);border-color:var(--act);color:#fff}
+.btn.primary:hover{filter:brightness(.92)}.btn.danger{color:var(--danger)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:4px 10px;font-size:13px}
+input[type=text],input[type=search],input[type=number],input[type=file],select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+.pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--info-soft);color:var(--brand);white-space:nowrap}
+.pill.ok{background:var(--accent-soft);color:var(--accent)}.pill.bad{background:var(--danger-soft);color:var(--danger)}.pill.d1{background:var(--accent-soft);color:var(--accent)}.pill.d2{background:var(--gold-soft);color:var(--gold)}.pill.d3{background:var(--danger-soft);color:var(--danger)}
+.dsel{width:64px}.bstats{display:flex;gap:4px;align-items:flex-end;height:54px;margin:6px 0 2px}.bstats i{flex:1;background:var(--brand);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}.blab{display:flex;gap:4px;font-size:11px;color:var(--muted)}.blab span{flex:1;text-align:center}
+.pill.warn{background:var(--gold-soft);color:var(--gold)}
+.muted{color:var(--muted)}.small{font-size:13px}
+/* notes */
+.nlayout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.nlayout{grid-template-columns:minmax(0,1fr)}}
+.toc{position:sticky;top:calc(80px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:2px;padding:8px}
+@media(max-width:860px){.toc{position:static;flex-direction:row;overflow-x:auto}}
+.toc a{padding:8px 10px;border-radius:7px;text-decoration:none;color:var(--ink);font-weight:500;white-space:nowrap;display:block}
+.toc a small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.toc a:hover{background:var(--bg)}.toc a[aria-current="true"]{background:var(--info-soft);color:var(--brand)}
+.note{padding:clamp(16px,3vw,28px)}
+.note h2{font-size:26px}.note .sub{color:var(--muted);margin:2px 0 14px}
+.note p{margin:8px 0}.note ul{margin:6px 0;padding-left:20px}.note li{margin:4px 0}
+.def,.calc,.tip{border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}
+.def{background:var(--info-soft);border-left:4px solid var(--brand)}
+.calc{background:var(--accent-soft);border-left:4px solid var(--accent);font-variant-numeric:tabular-nums}
+.tip{background:var(--gold-soft);border-left:4px solid var(--gold)}
+.seq{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.seq span{font-family:var(--f-mono);font-weight:700;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 9px}.seq .hl{background:var(--gold-soft);border-color:var(--gold)}
+.note table,.tbl table{width:100%;border-collapse:collapse}
+.note th,.note td,.tbl th,.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+.note table{display:block;overflow-x:auto}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:10px}
+.gloss div{background:var(--bg);border-radius:8px;padding:8px 11px;font-size:13px}.gloss b{display:block;font-size:14px}.gloss i{color:var(--brand);font-style:normal;font-weight:600}
+/* practice */
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:16px}
+.set{padding:16px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.set[aria-pressed="true"]{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+.set b{font-family:var(--f-head);font-size:17px}
+.tbl{overflow-x:auto}
+tr.sel td{background:var(--info-soft)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--surface)}
+.qq{font-size:17px;line-height:1.7}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:clamp(10px,2.5vw,22px);overflow-x:auto}
+.paper img{display:block;max-width:100%;height:auto;margin:0 auto}
+.run{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media(max-width:900px){.run{grid-template-columns:minmax(0,1fr)}}
+.side{display:flex;flex-direction:column;gap:14px;position:sticky;top:calc(80px + env(safe-area-inset-top,0px))}
+@media(max-width:900px){.side{position:static}}
+.timer{font:700 44px var(--f-mono);font-variant-numeric:tabular-nums;text-align:center;padding:6px 0}
+.timer.low{color:var(--danger)}
+textarea{width:100%;min-height:150px;resize:vertical;font-size:14px}
+.mcq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mcq button{padding:12px;font:700 18px var(--f-head);border:2px solid var(--line);background:var(--surface);border-radius:10px;cursor:pointer}
+.mcq button[aria-pressed="true"]{border-color:var(--brand);background:var(--info-soft)}
+.ans{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:8px;padding:14px 16px;margin-top:12px;line-height:1.7}
+.fb{border-radius:8px;padding:12px 14px;margin-top:12px;background:var(--info-soft)}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{padding:14px 16px}.stat span{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.stat b{display:block;font:700 28px var(--f-head);font-variant-numeric:tabular-nums}
+.thumb{max-height:90px;max-width:260px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--bar);color:#fff;padding:10px 18px;border-radius:8px;z-index:80;font-weight:500}
+details summary{cursor:pointer;font-weight:600}
+@media(prefers-reduced-motion:no-preference){.btn{transition:filter .15s,border-color .15s}}
+</style>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="#notes"><span class="logo">Ph</span>AS Physics Hub</a>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <a href="#notes" data-t="notes">Notes · Konspekt</a>
+    <a href="#practice" data-t="practice">Practice · Mashq</a>
+    <a href="#bank" data-t="bank">Question bank</a>
+    <a href="#upload" data-t="upload">Add PDF questions</a>
+    <a href="#solved" data-t="solved">My solved</a>
+    <a href="#results" data-t="results">Results</a>
+  </nav>
+  <div class="clock" id="clock"><small id="clockLab">Left</small><span id="clockT">00:00</span></div>
+</div></header>
+<section class="banner"><div class="wrap" id="banner"></div></section>
+<main class="wrap" id="view"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="./physics-book-data.js"></script>
+<script>
+/* ===== Content built from "CIE AS-Level Physics // 9702" notes (chapters 1 to 10.1) ===== */
+const TOPICS=[
+ {id:'units',t:'Physical quantities and units',uz:'Fizik kattaliklar va birliklar',s:'chapter 1'},
+ {id:'measure',t:'Measurement techniques',uz:'O‘lchash usullari',s:'chapter 2'},
+ {id:'kin',t:'Kinematics',uz:'Kinematika',s:'chapter 3'},
+ {id:'dyn',t:'Dynamics',uz:'Dinamika',s:'chapter 4'},
+ {id:'forces',t:'Forces, density and pressure',uz:'Kuchlar, zichlik va bosim',s:'chapter 5'},
+ {id:'energy',t:'Work, energy and power',uz:'Ish, energiya va quvvat',s:'chapter 6'},
+ {id:'solids',t:'Deformation of solids',uz:'Qattiq jismlarning deformatsiyasi',s:'chapter 7'},
+ {id:'waves',t:'Waves',uz:'To‘lqinlar',s:'chapter 8'},
+ {id:'super',t:'Superposition',uz:'Superpozitsiya',s:'chapter 9'},
+ {id:'efield',t:'Electric fields (start)',uz:'Elektr maydon',s:'chapter 10.1'}
+];
+const GLOSS=[
+ ['scalar','skalyar','Magnitude only (speed, energy, work)'],
+ ['vector','vektor','Magnitude and direction (velocity, force)'],
+ ['displacement','ko‘chish','Distance in a certain direction'],
+ ['velocity','tezlik','Rate of change of displacement'],
+ ['acceleration','tezlanish','Rate of change of velocity'],
+ ['momentum','impuls','Mass × velocity, p = mv'],
+ ['force','kuch','Rate of change of momentum'],
+ ['weight','og‘irlik','Gravitational force on a mass, W = mg'],
+ ['density','zichlik','Mass per unit volume'],
+ ['pressure','bosim','Force per unit area'],
+ ['upthrust','itaruvchi kuch','Upward force from a fluid'],
+ ['moment','kuch momenti','Force × perpendicular distance from pivot'],
+ ['couple','kuch jufti','Two equal, parallel, opposite forces'],
+ ['work','ish','Force × displacement in its direction'],
+ ['power','quvvat','Work done per unit time'],
+ ['efficiency','FIK','Useful output ÷ total input'],
+ ['stress','mexanik kuchlanish','Force per unit cross-sectional area'],
+ ['strain','nisbiy deformatsiya','Extension ÷ original length'],
+ ['Young modulus','Yung moduli','Stress ÷ strain'],
+ ['wavelength','to‘lqin uzunligi','Distance between similar points on a wave'],
+ ['frequency','chastota','Oscillations per second'],
+ ['amplitude','amplituda','Maximum displacement'],
+ ['interference','interferensiya','Overlap of coherent waves'],
+ ['diffraction','difraksiya','Spreading of waves at a gap or edge'],
+ ['stationary wave','turg‘un to‘lqin','Formed by two opposite progressive waves'],
+ ['node','tugun','Zero displacement point'],
+ ['accuracy','aniqlik','Closeness to the true value'],
+ ['precision','takrorlanuvchanlik','Closeness of repeated readings'],
+ ['Doppler effect','Doppler effekti','Frequency change from relative motion']
+];
+
+const NOTES={
+units:`
+<h3>Physical quantities</h3>
+<p>A physical quantity is made up of a <b>magnitude and a unit</b>.</p>
+<table><thead><tr><th>Quantity</th><th>Symbol</th><th>Base unit</th><th>Unit symbol</th></tr></thead><tbody>
+<tr><td>Mass</td><td>m</td><td>kilogram</td><td>kg</td></tr><tr><td>Length</td><td>l</td><td>metre</td><td>m</td></tr>
+<tr><td>Time</td><td>t</td><td>second</td><td>s</td></tr><tr><td>Temperature</td><td>T</td><td>kelvin</td><td>K</td></tr>
+<tr><td>Electric current</td><td>I</td><td>ampere</td><td>A</td></tr></tbody></table>
+<p>All other units can be broken down into base units.</p>
+<div class="def"><b>Homogeneity.</b> An equation is homogeneous if the base units on the left-hand side equal the base units on the right-hand side. This can be used to check equations. It does not always work, because it ignores pure numbers (for example the ½ in E<sub>k</sub> = ½mv²).</div>
+<h3>Multiples and submultiples</h3>
+<table><thead><tr><th>Prefix</th><th>Symbol</th><th>Factor</th></tr></thead><tbody>
+<tr><td>Tera</td><td>T</td><td>10¹²</td></tr><tr><td>Giga</td><td>G</td><td>10⁹</td></tr><tr><td>Mega</td><td>M</td><td>10⁶</td></tr><tr><td>Kilo</td><td>k</td><td>10³</td></tr>
+<tr><td>Milli</td><td>m</td><td>10⁻³</td></tr><tr><td>Micro</td><td>μ</td><td>10⁻⁶</td></tr><tr><td>Nano</td><td>n</td><td>10⁻⁹</td></tr><tr><td>Pico</td><td>p</td><td>10⁻¹²</td></tr></tbody></table>
+<h3>Estimations</h3>
+<ul><li>Mass of a person 70 kg; height 1.5 m; walking speed 1 m s⁻¹; car on a motorway 30 m s⁻¹</li><li>Volume of a drink can 300 cm³; density of water 1000 kg m⁻³; density of air 1 kg m⁻³</li><li>Weight of an apple 1 N; current in a domestic appliance 13 A; e.m.f. of a car battery 12 V</li><li>Hearing range 20 Hz to 20 000 Hz; Young modulus of a material about 10¹¹ Pa</li></ul>
+<h3>Scalars and vectors · Skalyar va vektor</h3>
+<div class="def"><b>Scalar:</b> magnitude only, cannot be negative. Examples: speed, energy, power, work, mass, distance.<br><b>Vector:</b> magnitude and direction, can be negative. Examples: displacement, acceleration, force, velocity, momentum, weight, electric field strength.</div>
+<p>Vectors are added <b>nose to tail</b>, by accurate scale drawing or by trigonometry.</p>`,
+
+measure:`
+<h3>Instruments and their resolution</h3>
+<table><thead><tr><th>Quantity</th><th>Resolution</th><th>Instrument</th></tr></thead><tbody>
+<tr><td>Length</td><td>1 cm · 0.1 cm · 0.01 cm · 0.001 cm</td><td>tape · ruler · vernier caliper · micrometer screw gauge</td></tr>
+<tr><td>Volume</td><td>1 cm³ · 0.05 cm³</td><td>measuring cylinder · pipette or burette</td></tr>
+<tr><td>Angle</td><td>0.5°</td><td>protractor</td></tr>
+<tr><td>Time</td><td>1 min · 0.01 s</td><td>clock · stopwatch (c.r.o. time base for fast signals)</td></tr>
+<tr><td>Temperature</td><td>1 °C · 0.5 °C</td><td>thermometer · thermocouple</td></tr>
+<tr><td>p.d. / current</td><td>0.01 V · 0.01 A · 0.0001 A</td><td>voltmeter · ammeter · galvanometer</td></tr></tbody></table>
+<h3>Using a cathode ray oscilloscope (c.r.o.)</h3>
+<div class="calc"><b>Example.</b> Supply of peak value 5.0 V and frequency 50 Hz; time base 10 ms per division; Y-gain 5.0 V per division.<br>Peak height = 5.0 / 5.0 = 1 division.<br>T = 1/f = 1/50 = 20 ms, so divisions per cycle = 20 ms / 10 ms = <b>2</b>.<br>The trace has a period of 2 divisions and a height of 1 division.</div>
+<h3>Errors</h3>
+<div class="def"><b>Systematic error:</b> a constant error in one direction (always too big or too small). It cannot be removed by repeating or averaging. If it is small the measurement is <b>accurate</b> (close to the true value).<br><b>Random error:</b> random scatter about the true value. It can be reduced by repeating and averaging. If it is small the measurement is <b>precise</b> (repeated readings agree).</div>
+<h3>Uncertainties</h3>
+<p>For x = (2.0 ± 0.1) mm: absolute uncertainty Δx = ±0.1 mm; fractional uncertainty Δx/x = 0.05; percentage uncertainty = 5%.</p>
+<ul><li><b>Add or subtract</b> quantities: add the <b>absolute</b> uncertainties.</li><li><b>Multiply or divide</b>: add the <b>percentage</b> uncertainties.</li><li><b>Powers</b>: multiply the percentage uncertainty by the power.</li></ul>
+<div class="calc">If r = 2xy³ then Δr/r = Δx/x + 3Δy/y.</div>
+<h3>Significant figures</h3>
+<ul><li>Record the actual error to only <b>1 significant figure</b>.</li><li>A calculated quantity has the same number of decimal places as its actual error.</li><li>In a practical, give calculated answers to the same number of significant figures as the measurements, or one less.</li></ul>
+<h3>Micrometer screw gauge (0.01 mm)</h3>
+<ol><li>Place the object between the anvil and the spindle.</li><li>Rotate the thimble until the object is held firmly by the jaws.</li><li>Add the value on the main scale to the value on the rotating scale.</li></ol>
+<h3>Vernier scale (0.1 mm in the notes’ example)</h3>
+<ul><li>Place the object on the rule and push the slide scale to the edge of the object.</li><li>The sliding scale is 0.9 mm long, divided into 10 equal divisions.</li><li>Find which sliding-scale division lines up with a division on the rule, and use it to read the fraction of a division.</li></ul>`,
+
+kin:`
+<div class="def"><b>Distance:</b> total length moved, ignoring direction. <b>Displacement:</b> distance in a certain direction.<br><b>Speed:</b> distance per unit time (no direction). <b>Velocity:</b> rate of change of displacement. <b>Acceleration:</b> rate of change of velocity.</div>
+<h3>Graphs</h3>
+<ul><li>Displacement–time graph: <b>gradient = velocity</b>.</li><li>Velocity–time graph: <b>gradient = acceleration</b>; <b>area under graph = change in displacement</b>.</li></ul>
+<h3>Equations for uniform acceleration (straight line)</h3>
+<div class="calc">v = u + at<br>s = ut + ½at²<br>s = vt − ½at²<br>s = ½(u + v)t<br>v² = u² + 2as<br>Acceleration of free fall g = 9.81 m s⁻²</div>
+<h3>Determining g</h3>
+<p>A steel ball is held on an electromagnet. When the magnet is switched off the ball breaks a light beam and starts a timer. It breaks a second beam lower down and the timer stops. Plot height h against t². From s = ut + ½at² with u = 0: h = ½gt², so the <b>gradient = g/2</b> and <b>g = 2 × gradient</b>.</p>
+<h3>Free fall with air resistance, and the skydiver</h3>
+<ul><li>Without air resistance: constant acceleration, velocity increases steadily, displacement curve keeps steepening.</li><li>With air resistance: drag grows with speed, so the acceleration falls. The velocity graph curves and levels off at <b>terminal velocity</b>, where the resultant force is zero (drag = weight) and the acceleration graph falls to zero.</li></ul>
+<h3>Projectile motion</h3>
+<p>Uniform velocity in one direction and constant acceleration in the perpendicular direction. The horizontal motion is at constant velocity; the vertical motion has constant acceleration (the weight, g). The path is a parabola (y ∝ x²).</p>
+<table><thead><tr><th>Component of velocity</th><th>Horizontal</th><th>Vertical</th></tr></thead><tbody>
+<tr><td>Without air resistance</td><td>Constant</td><td>Increases at a constant rate</td></tr>
+<tr><td>With air resistance</td><td>Decreases (towards zero)</td><td>Increases to a constant value</td></tr></tbody></table>`,
+
+dyn:`
+<h3>Newton’s laws</h3>
+<ul><li><b>First:</b> a body stays at rest, or moves with uniform velocity, until acted on by a resultant force or torque.</li><li><b>Second:</b> the rate of change of momentum is proportional to the resultant force and occurs in the direction of the force. F = ma.</li><li><b>Third:</b> if body A exerts a force on body B, then B exerts an equal but opposite force on A (an action–reaction pair, acting on different bodies, same type of force).</li></ul>
+<h3>Mass and weight</h3>
+<table><thead><tr><th>Mass</th><th>Weight</th></tr></thead><tbody><tr><td>Measured in kilograms</td><td>Measured in newtons</td></tr><tr><td>Scalar</td><td>Vector</td></tr><tr><td>Constant everywhere</td><td>Not constant</td></tr><tr><td>Amount of matter; resists change in motion</td><td>Gravitational force on the body, W = mg</td></tr></tbody></table>
+<h3>Momentum</h3>
+<div class="def"><b>Linear momentum</b> p = mv (vector). <b>Force</b> = rate of change of momentum: F = (mv − mu)/t.<br><b>Conservation of linear momentum:</b> when bodies in a system interact, the total momentum stays constant provided no external force acts.<br>m<sub>A</sub>u<sub>A</sub> + m<sub>B</sub>u<sub>B</sub> = m<sub>A</sub>v<sub>A</sub> + m<sub>B</sub>v<sub>B</sub></div>
+<h3>Collisions</h3>
+<ul><li><b>Elastic:</b> total momentum <i>and</i> total kinetic energy are conserved. Relative speed of approach = relative speed of separation: u<sub>A</sub> − u<sub>B</sub> = v<sub>B</sub> − v<sub>A</sub>.</li><li><b>Inelastic:</b> relative speed of approach &gt; relative speed of separation. Momentum is conserved; kinetic energy is converted to other forms such as heat (total energy is still conserved).</li><li><b>Perfectly inelastic:</b> only momentum is conserved and the bodies stick together, moving with the same velocity.</li></ul>
+<div class="calc"><b>Example.</b> Two identical spheres collide elastically; X moves at v, Y is at rest. After the collision X stops and Y moves with speed v.</div>
+<h3>Collisions in two dimensions</h3>
+<ul><li>The impulse on each sphere acts along the line of impact.</li><li>Momentum is conserved along the line of impact.</li><li>Components of velocity along the plane of impact are unchanged.</li></ul>`,
+
+forces:`
+<div class="def"><b>Force:</b> rate of change of momentum. <b>Density:</b> mass per unit volume. <b>Pressure:</b> force per unit area.</div>
+<h3>Fields</h3>
+<ul><li><b>Gravitational field:</b> a region of space in which a mass experiences an (attractive) force due to another mass.</li><li><b>Electric field:</b> a region of space in which a charge experiences an (attractive or repulsive) force due to another charge.</li></ul>
+<h3>Pressure in fluids</h3>
+<p>Fluids are liquids and gases. Their particles move freely with kinetic energy, so they collide with each other and with the container, each collision exerting a small force over a small area, which gives pressure.</p>
+<div class="calc"><b>Deriving p = ρgh</b><br>Volume of fluid column = A × h<br>Mass = ρ × A × h; weight = ρAhg<br>Pressure = force / area = ρAhg / A = <b>ρgh</b></div>
+<h3>Upthrust</h3>
+<p>An upward force exerted by a fluid on a submerged or floating object. <b>Origin:</b> the pressure on the bottom surface is greater than on the top surface, so the force on the bottom is greater than on the top, giving a resultant force upwards.</p>
+<h3>Friction and viscous forces</h3>
+<ul><li><b>Friction:</b> arises when two surfaces rub. It always opposes relative or attempted motion, acts along the surface, and varies up to a maximum value.</li><li><b>Viscous force:</b> opposes the motion of an object through a fluid. It exists only when there is motion and increases with the speed.</li></ul>
+<h3>Turning effects</h3>
+<div class="def"><b>Centre of gravity:</b> the point through which the whole weight of the object may be considered to act.<br><b>Moment of a force</b> = force × perpendicular distance from the pivot.<br><b>Couple:</b> a pair of forces that produces rotation only. The forces are equal in magnitude, parallel, in opposite directions, and separated by a distance d.<br><b>Torque of a couple</b> = one force × perpendicular distance between the lines of action.</div>
+<ul><li><b>Equilibrium:</b> the resultant force in any direction is zero <i>and</i> the resultant torque about any point is zero.</li><li><b>Principle of moments:</b> for a body in equilibrium, the sum of the anticlockwise moments about any point equals the sum of the clockwise moments about the same point.</li></ul>`,
+
+energy:`
+<div class="def"><b>Conservation of energy:</b> the total energy of an isolated system cannot change. Energy is neither created nor destroyed, but changes form (for example gravitational potential energy to kinetic energy).</div>
+<h3>Work done</h3>
+<ul><li>Work done by a force = force × displacement in the direction of the force: <b>W = Fs</b>.</li><li>Work done by an expanding gas: <b>W = pδV</b>. This needs a constant gas temperature, and a very small piston movement δx so that p stays constant.</li></ul>
+<h3>Deriving kinetic energy</h3>
+<div class="calc">W = Fs and F = ma, so W = mas<br>v² = u² + 2as gives as = ½(v² − u²)<br>W = m × ½(v² − u²). With u = 0: <b>W = ½mv²</b></div>
+<h3>Potential energy</h3>
+<ul><li><b>Gravitational:</b> arises where masses attract each other; the energy an object has because of its position in a gravitational field. Near Earth: W = Fs with F = mg and s = h gives <b>mgh</b>.</li><li><b>Elastic:</b> arises where short-range attractive or repulsive forces act between atoms.</li><li><b>Electric:</b> arises where charges attract or repel each other.</li></ul>
+<h3>Internal energy</h3>
+<p>The sum of the random kinetic energy of the molecules and the potential energy of the molecules due to intermolecular forces.</p>
+<table><thead><tr><th>State</th><th>Kinetic vs potential</th><th>Why</th></tr></thead><tbody>
+<tr><td>Gas</td><td>k.e. &gt; p.e.</td><td>Molecules far apart and moving continuously; weak forces so little p.e.</td></tr>
+<tr><td>Liquid</td><td>k.e. ≈ p.e.</td><td>Molecules slide past each other; forces keep the liquid together</td></tr>
+<tr><td>Solid</td><td>k.e. &lt; p.e.</td><td>Molecules only vibrate; strong forces, high p.e.</td></tr></tbody></table>
+<h3>Power and efficiency</h3>
+<div class="def"><b>Power</b> = work done / time taken.<br>P = W/t = Fs/t = F(s/t), and v = s/t, so <b>P = Fv</b>.<br><b>Efficiency</b> = (useful energy output / total energy input) × 100%.</div>`,
+
+solids:`
+<ul><li><b>Tensile forces:</b> a pair of forces acting away from each other; the object is stretched.</li><li><b>Compressive forces:</b> a pair of forces acting towards each other; the object is squashed.</li></ul>
+<h3>Hooke’s law</h3>
+<div class="def">The extension is proportional to the applied force, as long as the <b>elastic limit</b> is not exceeded: <b>F = ke</b>. k is the spring constant, the force per unit extension.</div>
+<table><thead><tr><th>Combination</th><th>Effective spring constant</th></tr></thead><tbody><tr><td>Series</td><td>1/k<sub>E</sub> = 1/k<sub>1</sub> + 1/k<sub>2</sub></td></tr><tr><td>Parallel</td><td>k<sub>E</sub> = k<sub>1</sub> + k<sub>2</sub></td></tr></tbody></table>
+<h3>Stress, strain and Young modulus</h3>
+<div class="def"><b>Stress</b> σ = F/A (N m⁻² or Pa), force per unit cross-sectional area.<br><b>Strain</b> ε = e/l (no units), the fractional increase in original length.<br><b>Young modulus</b> E = σ/ε (Pa).</div>
+<p>On a stress–strain graph the <b>gradient is the Young modulus</b>.</p>
+<h3>Determining the Young modulus of a wire</h3>
+<ol><li>Measure the diameter of the wire with a micrometer screw gauge.</li><li>Set up the wire fixed at one end, passing over a pulley or marker, with weights on the other end.</li><li>Attach weights and measure the extension each time.</li><li>Calculate stress and strain, then the Young modulus (from the gradient of the graph).</li></ol>
+<h3>Elastic and plastic deformation</h3>
+<ul><li><b>Elastic:</b> when the deforming force is removed the object returns to its original length.</li><li><b>Plastic:</b> when the force is removed it does not return to its original length.</li></ul>
+<h3>Strain energy</h3>
+<p>The potential energy stored in (or work done on) an object when it is deformed elastically. It equals the <b>area under the force–extension graph</b>. For a spring: <b>W = ½kΔL²</b>.</p>`,
+
+waves:`
+<div class="def"><b>Displacement:</b> distance of a point from its undisturbed position. <b>Amplitude:</b> maximum displacement. <b>Period:</b> time for one complete oscillation. <b>Frequency:</b> oscillations per unit time, f = 1/T. <b>Wavelength:</b> distance between one point on the wave and the next exactly similar point. <b>Wave speed:</b> speed at which the waveform travels. Progressive waves transfer energy.</div>
+<div class="calc"><b>Wave equation.</b> Speed = distance / time. In one period T the wave travels one wavelength λ, so v = λ/T = λ(1/T) and, since f = 1/T, <b>v = fλ</b>.</div>
+<h3>Phase difference</h3>
+<p>The difference between two waves in terms of a fraction of a cycle or an angle. “Wave A leads wave B by θ” means “wave B lags wave A by θ”. One whole cycle is 360° or 2π.</p>
+<h3>Intensity</h3>
+<p>Rate of energy transmitted per unit area perpendicular to the direction of propagation: <b>intensity = power / cross-sectional area</b>. Intensity ∝ (amplitude)².</p>
+<h3>Transverse and longitudinal waves</h3>
+<table><thead><tr><th>Transverse</th><th>Longitudinal</th></tr></thead><tbody><tr><td>Oscillations perpendicular to the direction of propagation</td><td>Oscillations parallel to the direction of propagation</td></tr><tr><td>Can be polarised</td><td>Cannot be polarised</td></tr><tr><td>Example: light</td><td>Example: sound</td></tr></tbody></table>
+<p><b>Polarisation:</b> the vibrations are confined to one direction in the plane normal to the direction of propagation.</p>
+<h3>The Doppler effect</h3>
+<p>Arises when a source of waves moves relative to an observer. It occurs for all waves, including sound and light. The change in wavelength gives a change in frequency. The observed frequency f<sub>o</sub> relates to the source frequency f<sub>s</sub> by</p>
+<div class="calc">f<sub>o</sub> = f<sub>s</sub>v / (v ± v<sub>s</sub>)<br>v = wave speed, v<sub>s</sub> = speed of the source. Use <b>minus</b> when the source moves towards the observer (higher f) and <b>plus</b> when it moves away (lower f).</div>
+<h3>Electromagnetic waves</h3>
+<ul><li>All travel at the speed of light, 3 × 10⁸ m s⁻¹, in free space (no medium needed).</li><li>All transfer energy and are transverse waves.</li><li>Along the spectrum towards gamma rays the wavelength decreases and the frequency increases (c = fλ).</li></ul>`,
+
+super:`
+<div class="def"><b>Principle of superposition:</b> when two or more waves of the same type meet at a point, the resultant displacement is the algebraic sum of the individual displacements.<br><b>Interference:</b> the formation of points of cancellation and reinforcement where two coherent waves pass each other.<br><b>Coherence:</b> waves having a constant phase difference.</div>
+<table><thead><tr><th></th><th>Constructive</th><th>Destructive</th></tr></thead><tbody>
+<tr><td>Phase difference</td><td>even multiples of π (0, 2π, 4π…)</td><td>odd multiples of π (π, 3π…)</td></tr>
+<tr><td>Path difference</td><td>nλ (even multiples of λ/2)</td><td>(n + ½)λ (odd multiples of λ/2)</td></tr></tbody></table>
+<h3>Two-source interference</h3>
+<ul><li>Conditions: the waves meet at a point, are of the same type, and have the same plane of polarisation (and are coherent).</li><li>Demonstrations: water with ripple generators in a tank; light with a double slit; microwaves with two emitters.</li></ul>
+<h3>Stationary waves</h3>
+<div class="def">A stationary wave forms when two progressive waves of the same frequency, amplitude and speed, travelling in opposite directions, are superposed.<br><b>Node:</b> destructive superposition (waves always meet out of phase by π), displacement zero.<br><b>Antinode:</b> constructive superposition (waves meet in phase), maximum amplitude.</div>
+<ul><li>Neighbouring nodes (or antinodes) are separated by <b>λ/2</b>.</li><li>Between two adjacent nodes the particles move in phase; they are out of phase by π with the particles in the next section.</li></ul>
+<h3>Stationary wave experiments</h3>
+<ul><li><b>Stretched string:</b> direct and reflected waves produce stationary waves.</li><li><b>Microwaves:</b> an emitter faces a metal plate that reflects the wave. Moving a detector along the path finds nodes and antinodes.</li><li><b>Air column:</b> a tuning fork sounds over the mouth of a tube; changing the water level changes the length. The air column resonates at certain lengths because of stationary waves formed by incident and reflected sound. There is always a <b>node at the water surface</b>.</li></ul>
+<table><thead><tr><th>Stationary waves</th><th>Progressive waves</th></tr></thead><tbody>
+<tr><td>Store energy</td><td>Transmit energy</td></tr><tr><td>Have nodes and antinodes</td><td>No nodes or antinodes</td></tr>
+<tr><td>Amplitude rises from node to antinode</td><td>Amplitude constant along the wave</td></tr><tr><td>Phase change of π at a node</td><td>No phase change</td></tr></tbody></table>
+<h3>Diffraction</h3>
+<p>The spreading of waves as they pass through a narrow gap or near an obstacle. It is noticeable when the size of the gap is about the same as the wavelength.</p>
+<h3>Double slit</h3>
+<div class="calc"><b>λ = ax / D</b><br>a = slit separation, D = distance from slits to screen, x = fringe width.</div>
+<h3>Diffraction grating</h3>
+<div class="calc"><b>d sin θ = nλ</b><br>d = distance between successive slits = 1 / (number of lines per metre); θ = angle from the straight-through direction; n = order; λ = wavelength.</div>
+<p>Compared with a double slit, the maxima from a grating are <b>sharper and brighter</b> (more slits let more light through).</p>`,
+
+efield:`
+<div class="def"><b>Electric field:</b> a region where a charge experiences a force; it can be described as a field of force and can move charged particles by exerting a force on them.</div>
+<ul><li>A positive charge moves in the direction of the electric field.</li><li>As it moves it <b>gains kinetic energy and loses electric potential energy</b>.</li></ul>
+<p>Your PDF ends here (chapter 10.1). Upload the next pages and I can add more.</p>`
+};
+
+/* ===== Practice questions made from the notes. Marks are estimates (the notes give none). ===== */
+const QS=[
+{id:'u1',topic:'units',marks:2,q:'Define scalar and vector quantities and give one example of each.',a:'Scalar: has magnitude only [1]; e.g. speed, energy, mass (any one).<br>Vector: has magnitude and direction [1]; e.g. velocity, force, momentum (any one).'},
+{id:'u2',topic:'units',marks:1,type:'mcq',key:'C',q:'Which of these is a vector quantity?<br>A speed<br>B energy<br>C momentum<br>D power',a:'C. Momentum = mass × velocity has direction. Speed, energy and power are scalars.'},
+{id:'u3',topic:'units',marks:1,type:'mcq',key:'B',q:'Which of these is the same as the pascal expressed in SI base units?<br>A kg m s⁻²<br>B kg m⁻¹ s⁻²<br>C kg m² s⁻²<br>D kg m² s⁻³',a:'B. Pa = N m⁻² = (kg m s⁻²) / m² = kg m⁻¹ s⁻².'},
+{id:'u4',topic:'units',marks:3,q:'Show that the equation s = ut + ½at² is homogeneous, using base units.',a:'Left: s has unit m [1]<br>Right: ut has unit (m s⁻¹)(s) = m and at² has unit (m s⁻²)(s²) = m [1]<br>Both terms have base unit m, so the equation is homogeneous [1]'},
+{id:'u5',topic:'units',marks:2,q:'Convert (a) 4.5 GHz into hertz and (b) 250 μm into metres.',a:'(a) 4.5 × 10⁹ Hz [1]<br>(b) 2.5 × 10⁻⁴ m [1]'},
+{id:'u6',topic:'units',marks:2,q:'Give a sensible estimate for (a) the speed of a car on a motorway and (b) the density of water.',a:'(a) about 30 m s⁻¹ [1]<br>(b) 1000 kg m⁻³ [1]'},
+{id:'m1',topic:'measure',marks:3,q:'Distinguish between a systematic error and a random error.',a:'Systematic: constant error in one direction, always too big or too small [1]; cannot be removed by repeating and averaging [1].<br>Random: scatter about the true value [1]; can be reduced by repeating and averaging.'},
+{id:'m2',topic:'measure',marks:2,q:'Distinguish between accuracy and precision.',a:'Accuracy: how close a measurement is to the true value [1].<br>Precision: how closely repeated measurements of the same quantity agree, whether or not they are correct [1].'},
+{id:'m3',topic:'measure',marks:3,q:'A length is measured as x = (2.0 ± 0.1) mm. State the absolute, fractional and percentage uncertainty.',a:'Absolute uncertainty = 0.1 mm [1]<br>Fractional = 0.1/2.0 = 0.05 [1]<br>Percentage = 5% [1]'},
+{id:'m4',topic:'measure',marks:4,q:'x = (4.0 ± 0.2) cm and y = (2.0 ± 0.1) cm. Calculate r = 2xy³ with its absolute uncertainty, giving the uncertainty to one significant figure.',a:'r = 2 × 4.0 × 2.0³ = 64 cm⁴ [1]<br>% uncertainty in x = 5%, in y = 5% [1]<br>% in r = 5% + 3 × 5% = 20% [1]<br>Δr = 20% of 64 = 13, which is 10 to 1 s.f., so r = (60 ± 10) cm⁴ [1]'},
+{id:'m5',topic:'measure',marks:3,q:'A supply of peak value 5.0 V and frequency 50 Hz is connected to a c.r.o. with the time base at 10 ms per division and the Y-gain at 5.0 V per division. Describe the trace obtained.',a:'Peak height = 5.0 / 5.0 = 1 division [1]<br>T = 1/50 = 20 ms [1]<br>Period = 20 / 10 = 2 divisions [1]'},
+{id:'m6',topic:'measure',marks:3,q:'Describe how a micrometer screw gauge is used to measure the diameter of a wire.',a:'Place the wire between the anvil and the spindle [1]<br>Rotate the thimble until the wire is held firmly by the jaws [1]<br>Add the main scale reading to the rotating scale reading (resolution 0.01 mm) [1]'},
+{id:'m7',topic:'measure',marks:2,q:'Which instrument is most suitable to measure the thickness of a wire of about 0.5 mm? Give its resolution.',a:'Micrometer screw gauge [1]; resolution 0.01 mm [1]'},
+{id:'k1',topic:'kin',marks:3,q:'Define displacement, velocity and acceleration.',a:'Displacement: distance in a certain direction [1]<br>Velocity: rate of change of displacement [1]<br>Acceleration: rate of change of velocity [1]'},
+{id:'k2',topic:'kin',marks:2,q:'State what is given by (a) the gradient and (b) the area under a velocity–time graph.',a:'(a) acceleration [1]<br>(b) change in displacement [1]'},
+{id:'k3',topic:'kin',marks:3,q:'A car accelerates uniformly from 12 m s⁻¹ to 30 m s⁻¹ in 6.0 s. Calculate its acceleration and the distance travelled.',a:'a = (v − u)/t = (30 − 12)/6.0 = 3.0 m s⁻² [1]<br>s = ½(u + v)t [1]<br>= ½ × 42 × 6.0 = 126 m [1]'},
+{id:'k4',topic:'kin',marks:3,q:'A ball is dropped from rest from a height of 20 m. Ignoring air resistance, calculate the time to reach the ground and its speed on impact. (g = 9.81 m s⁻²)',a:'s = ½gt², so t = √(2 × 20 / 9.81) [1]<br>t = 2.0 s [1]<br>v = gt = 9.81 × 2.02 = 19.8 m s⁻¹ (or v² = 2gs) [1]'},
+{id:'k5',topic:'kin',marks:3,q:'In an experiment, a steel ball falls a measured height h and its fall time t is recorded by light beams. Explain how a graph is used to find g.',a:'Plot h against t² [1]<br>From h = ½gt² (u = 0), the graph is a straight line through the origin [1]<br>Gradient = g/2, so g = 2 × gradient [1]'},
+{id:'k6',topic:'kin',marks:4,q:'A ball is thrown horizontally at 15 m s⁻¹ from a cliff 45 m high. Ignoring air resistance, find the time to hit the sea and the horizontal distance travelled. (g = 9.81 m s⁻²)',a:'Vertical motion: u = 0, so 45 = ½ × 9.81 × t² [1]<br>t = 3.03 s [1]<br>Horizontal velocity constant [1]<br>x = 15 × 3.03 = 45 m [1]'},
+{id:'k7',topic:'kin',marks:4,q:'A skydiver jumps from a plane and falls until reaching terminal velocity. Describe and explain how the velocity changes.',a:'Initially only weight acts, so acceleration is g [1]<br>As speed increases air resistance increases, so the resultant force and acceleration decrease [1]<br>The velocity–time graph curves and levels off [1]<br>At terminal velocity drag = weight, resultant force zero, constant velocity [1]'},
+{id:'k8',topic:'kin',marks:4,q:'State how the horizontal and vertical components of velocity of a projectile vary (a) without air resistance and (b) with air resistance.',a:'(a) horizontal constant [1]; vertical increases at a constant rate [1]<br>(b) horizontal decreases (towards zero) [1]; vertical increases to a constant value [1]'},
+{id:'d1',topic:'dyn',marks:3,q:'State Newton’s three laws of motion.',a:'First: a body stays at rest or moves at uniform velocity unless acted on by a resultant force [1]<br>Second: rate of change of momentum is proportional to the resultant force, in the direction of the force (F = ma) [1]<br>Third: if A exerts a force on B, then B exerts an equal and opposite force on A [1]'},
+{id:'d2',topic:'dyn',marks:2,q:'Distinguish between mass and weight.',a:'Mass: amount of matter / resists change in motion, scalar, in kg, constant [1]<br>Weight: gravitational force on the body, vector, in N, W = mg, varies with field strength [1]'},
+{id:'d3',topic:'dyn',marks:2,q:'State the principle of conservation of linear momentum.',a:'When bodies in a system interact, the total momentum of the system remains constant [1] provided no external force acts on the system [1]'},
+{id:'d4',topic:'dyn',marks:4,q:'A trolley A of mass 2.0 kg moving at 3.0 m s⁻¹ collides with a stationary trolley B of mass 1.0 kg. They stick together. Calculate the common velocity and the kinetic energy lost.',a:'Momentum conserved: 2.0 × 3.0 = 3.0 × v [1]<br>v = 2.0 m s⁻¹ [1]<br>E<sub>k</sub> before = ½ × 2.0 × 3.0² = 9.0 J; after = ½ × 3.0 × 2.0² = 6.0 J [1]<br>Loss = 3.0 J [1]'},
+{id:'d5',topic:'dyn',marks:3,q:'Two identical spheres collide elastically. X moves with speed v and Y is at rest. Use conservation laws to show what happens.',a:'Momentum: mv = mv<sub>X</sub> + mv<sub>Y</sub> [1]<br>Elastic: relative speed of approach = separation, so v = v<sub>Y</sub> − v<sub>X</sub> [1]<br>Solving gives v<sub>X</sub> = 0 and v<sub>Y</sub> = v: X stops and Y moves off at speed v [1]'},
+{id:'d6',topic:'dyn',marks:2,q:'Distinguish between an elastic and an inelastic collision.',a:'Elastic: total momentum and total kinetic energy are conserved [1]<br>Inelastic: momentum conserved but kinetic energy is not (some converted to other forms such as heat); relative speed of separation is less than that of approach [1]'},
+{id:'d7',topic:'dyn',marks:3,q:'A 0.50 kg ball hits a wall at 6.0 m s⁻¹ and rebounds at 4.0 m s⁻¹. The contact time is 0.020 s. Calculate the average force on the ball.',a:'Change in momentum = 0.50 × (6.0 + 4.0) = 5.0 N s [1] (directions opposite)<br>F = Δp / t [1]<br>= 5.0 / 0.020 = 250 N [1]'},
+{id:'f1',topic:'forces',marks:4,q:'Derive the equation p = ρgh for the pressure due to a liquid column of height h and density ρ.',a:'Volume = Ah [1]<br>Mass = ρAh [1]<br>Weight = ρAhg [1]<br>Pressure = force/area = ρAhg/A = ρgh [1]'},
+{id:'f2',topic:'forces',marks:2,q:'Calculate the pressure due to the water at a depth of 30 m in sea water of density 1030 kg m⁻³. (g = 9.81 m s⁻²)',a:'p = ρgh [1]<br>= 1030 × 9.81 × 30 = 3.0 × 10⁵ Pa [1]'},
+{id:'f3',topic:'forces',marks:3,q:'Explain the origin of upthrust on a submerged object.',a:'Pressure increases with depth, so the pressure on the bottom surface is greater than on the top surface [1]<br>So the force on the bottom is greater than the force on the top [1]<br>Giving a resultant force upwards, the upthrust [1]'},
+{id:'f4',topic:'forces',marks:3,q:'Define (a) the moment of a force, (b) a couple, and (c) the torque of a couple.',a:'(a) force × perpendicular distance from the pivot to the line of action [1]<br>(b) a pair of equal, parallel forces in opposite directions, separated by a distance, producing rotation only [1]<br>(c) one force × the perpendicular distance between the lines of action of the forces [1]'},
+{id:'f5',topic:'forces',marks:2,q:'State the two conditions for a body to be in equilibrium.',a:'The resultant force in any direction is zero [1]; the resultant torque (moment) about any point is zero [1]'},
+{id:'f6',topic:'forces',marks:3,q:'A uniform beam of length 2.0 m and weight 30 N is pivoted at its centre. A 50 N weight hangs 0.60 m to the left of the pivot. At what distance to the right of the pivot must a 75 N weight hang for equilibrium?',a:'Weight of the beam acts at the pivot, so has no moment [1]<br>Clockwise moment = anticlockwise: 75 × d = 50 × 0.60 [1]<br>d = 0.40 m [1]'},
+{id:'f7',topic:'forces',marks:3,q:'State three differences between a frictional force and a viscous force.',a:'Friction acts between two surfaces rubbing; viscous force acts on an object moving through a fluid [1]<br>Friction can exist with no motion (up to a maximum value); viscous force exists only when there is motion [1]<br>Viscous force increases with speed; friction does not depend on speed in the same way (it varies up to a maximum) [1]'},
+{id:'f8',topic:'forces',marks:1,q:'Define the centre of gravity of an object.',a:'The point through which the entire weight of the object may be considered to act [1]'},
+{id:'e1',topic:'energy',marks:2,q:'State the law of conservation of energy.',a:'The total energy of an isolated system cannot change [1]; energy can be neither created nor destroyed, only changed from one form to another [1]'},
+{id:'e2',topic:'energy',marks:3,q:'Derive the equation E<sub>k</sub> = ½mv² for a body starting from rest.',a:'W = Fs and F = ma, so W = mas [1]<br>From v² = u² + 2as with u = 0: as = ½v² [1]<br>So W = ½mv², this work becomes kinetic energy [1]'},
+{id:'e3',topic:'energy',marks:2,q:'Derive the equation for the gravitational potential energy change mgh of an object lifted through a height h near the Earth’s surface.',a:'Work done W = Fs, where the force needed equals the weight F = mg [1]<br>Distance moved in the direction of the force s = h, so W = mgh [1]'},
+{id:'e4',topic:'energy',marks:3,q:'State the equation for the work done by an expanding gas and give two conditions for its use.',a:'W = pδV (pressure × change in volume) [1]<br>The temperature of the gas must be constant [1]<br>The movement of the piston δx is very small so that p remains constant [1]'},
+{id:'e5',topic:'energy',marks:2,q:'A car engine provides a useful power of 25 kW while the car travels at a constant 20 m s⁻¹. Calculate the driving force.',a:'P = Fv [1]<br>F = 25 000 / 20 = 1250 N [1]'},
+{id:'e6',topic:'energy',marks:4,q:'A motor of input power 300 W lifts a 40 kg load through 5.0 m in 10 s. Calculate its efficiency. (g = 9.81 m s⁻²)',a:'Useful energy = mgh = 40 × 9.81 × 5.0 = 1962 J [1]<br>Useful power = 1962 / 10 = 196 W [1]<br>Efficiency = useful output / input × 100 [1]<br>= 196 / 300 × 100 = 65% [1]'},
+{id:'e7',topic:'energy',marks:3,q:'Compare the kinetic and potential energy parts of the internal energy of a gas, a liquid and a solid.',a:'Gas: k.e. &gt; p.e., molecules far apart and moving, very weak forces [1]<br>Liquid: k.e. ≈ p.e., molecules slide past each other but forces keep them together [1]<br>Solid: k.e. &lt; p.e., molecules only vibrate, strong forces [1]'},
+{id:'e8',topic:'energy',marks:3,q:'A 2.0 kg ball is released from rest at a height of 3.0 m. Ignoring air resistance, calculate its speed just before hitting the ground. (g = 9.81 m s⁻²)',a:'Loss of g.p.e. = gain of k.e.: mgh = ½mv² [1]<br>v = √(2gh) = √(2 × 9.81 × 3.0) [1]<br>= 7.7 m s⁻¹ [1]'},
+{id:'s1',topic:'solids',marks:2,q:'State Hooke’s law and define the spring constant.',a:'The extension is proportional to the applied force [1] as long as the elastic limit is not exceeded; spring constant k is the force per unit extension (F = ke) [1]'},
+{id:'s2',topic:'solids',marks:4,q:'Two identical springs each have a spring constant of 40 N m⁻¹. Find the effective spring constant when they are joined (a) in series and (b) in parallel. Then find the extension of the parallel combination under a load of 6.0 N.',a:'(a) 1/k = 1/40 + 1/40, so k = 20 N m⁻¹ [1]<br>(b) k = 40 + 40 = 80 N m⁻¹ [1]<br>e = F/k [1] = 6.0 / 80 = 0.075 m [1]'},
+{id:'s3',topic:'solids',marks:3,q:'Define stress, strain and the Young modulus, with the unit of each.',a:'Stress = force per unit cross-sectional area, in Pa (N m⁻²) [1]<br>Strain = extension / original length, no unit [1]<br>Young modulus = stress / strain, in Pa [1]'},
+{id:'s4',topic:'solids',marks:4,q:'A wire of length 2.0 m and diameter 0.40 mm extends by 1.5 mm when a load of 30 N is applied. Calculate the Young modulus of the wire material.',a:'Area = π(0.20 × 10⁻³)² = 1.26 × 10⁻⁷ m² [1]<br>Stress = 30 / 1.26 × 10⁻⁷ = 2.4 × 10⁸ Pa [1]<br>Strain = 1.5 × 10⁻³ / 2.0 = 7.5 × 10⁻⁴ [1]<br>E = 2.39 × 10⁸ / 7.5 × 10⁻⁴ = 3.2 × 10¹¹ Pa [1]'},
+{id:'s5',topic:'solids',marks:4,q:'Describe how the Young modulus of a metal wire can be found experimentally.',a:'Measure the diameter of the wire with a micrometer screw gauge (to find the area) [1]<br>Fix the wire and attach weights to its end; measure the original length [1]<br>Add weights and measure the extension each time [1]<br>Plot stress against strain; the gradient is the Young modulus [1]'},
+{id:'s6',topic:'solids',marks:2,q:'Distinguish between elastic and plastic deformation.',a:'Elastic: the object returns to its original length when the force is removed [1]<br>Plastic: the object does not return to its original length when the force is removed [1]'},
+{id:'s7',topic:'solids',marks:3,q:'A spring of spring constant 50 N m⁻¹ is stretched elastically by 0.080 m. Calculate the strain energy stored.',a:'Strain energy = area under force–extension graph = ½kΔL² [1]<br>= ½ × 50 × 0.080² [1]<br>= 0.16 J [1]'},
+{id:'w1',topic:'waves',marks:3,q:'Define amplitude, period and wavelength of a wave.',a:'Amplitude: maximum displacement from the undisturbed position [1]<br>Period: time for one complete oscillation [1]<br>Wavelength: distance between a point on the wave and the next exactly similar point [1]'},
+{id:'w2',topic:'waves',marks:3,q:'Deduce the wave equation v = fλ.',a:'Speed = distance/time [1]<br>In one period T the wave moves one wavelength λ, so v = λ/T [1]<br>f = 1/T, so v = fλ [1]'},
+{id:'w3',topic:'waves',marks:3,q:'A sound wave of frequency 500 Hz travels at 340 m s⁻¹. Calculate its wavelength and the phase difference between two points 0.17 m apart along the wave.',a:'λ = v/f = 340 / 500 = 0.68 m [1]<br>0.17 m is a quarter of a wavelength [1]<br>Phase difference = 90° (π/2 rad) [1]'},
+{id:'w4',topic:'waves',marks:3,q:'Define intensity. State how the intensity of a wave depends on its amplitude and the effect of doubling the amplitude.',a:'Intensity = power per unit cross-sectional area perpendicular to the direction of propagation [1]<br>Intensity is proportional to (amplitude)² [1]<br>Doubling the amplitude multiplies the intensity by 4 [1]'},
+{id:'w5',topic:'waves',marks:3,q:'Compare transverse and longitudinal waves, and explain what polarisation is.',a:'Transverse: oscillations perpendicular to the direction of propagation; longitudinal: parallel [1]<br>Only transverse waves can be polarised [1]<br>Polarisation: vibrations confined to one direction in the plane normal to the direction of propagation [1]'},
+{id:'w6',topic:'waves',marks:4,q:'A source emits sound of frequency 600 Hz. The speed of sound is 340 m s⁻¹. Calculate the frequency heard by a stationary observer when the source moves at 20 m s⁻¹ (a) towards and (b) away from the observer.',a:'f<sub>o</sub> = f<sub>s</sub>v / (v ± v<sub>s</sub>) [1]<br>(a) towards: 600 × 340 / (340 − 20) [1] = 638 Hz [1]<br>(b) away: 600 × 340 / (340 + 20) = 567 Hz [1]'},
+{id:'w7',topic:'waves',marks:3,q:'State three properties common to all electromagnetic waves.',a:'Any three: travel at 3 × 10⁸ m s⁻¹ in free space; need no medium; transfer energy; are transverse waves [1 each]'},
+{id:'p1',topic:'super',marks:2,q:'State the principle of superposition.',a:'When two or more waves of the same type meet at a point [1], the resultant displacement is the algebraic sum of the individual displacements [1]'},
+{id:'p2',topic:'super',marks:4,q:'Define interference and coherence and state the conditions needed for two-source interference.',a:'Interference: formation of points of cancellation and reinforcement where two coherent waves pass each other [1]<br>Coherence: constant phase difference [1]<br>Conditions: waves meet at a point [1]; same type and same plane of polarisation [1]'},
+{id:'p3',topic:'super',marks:2,q:'State the path difference and phase difference needed for (a) constructive and (b) destructive interference.',a:'(a) path difference = nλ, phase difference = even multiples of π (2nπ) [1]<br>(b) path difference = (n + ½)λ, phase difference = odd multiples of π [1]'},
+{id:'p4',topic:'super',marks:4,q:'Explain how a stationary wave is formed, and define a node and an antinode.',a:'Two progressive waves of the same frequency, amplitude and speed travelling in opposite directions are superposed [1] (for example incident and reflected waves)<br>Node: destructive superposition, waves meet out of phase by π, displacement always zero [1]<br>Antinode: constructive superposition, waves meet in phase, maximum amplitude [1]<br>Neighbouring nodes are separated by λ/2 [1]'},
+{id:'p5',topic:'super',marks:4,q:'Give four differences between stationary waves and progressive waves.',a:'Stationary store energy; progressive transmit energy [1]<br>Stationary have nodes and antinodes; progressive do not [1]<br>Stationary amplitude rises from node to antinode; progressive amplitude is constant [1]<br>Stationary: phase change of π at a node; progressive: no phase change [1]'},
+{id:'p6',topic:'super',marks:3,q:'In a double-slit experiment the slit separation is 0.50 mm, the screen is 2.0 m from the slits and the fringe width is 2.4 mm. Calculate the wavelength of the light.',a:'λ = ax / D [1]<br>= (0.50 × 10⁻³ × 2.4 × 10⁻³) / 2.0 [1]<br>= 6.0 × 10⁻⁷ m (600 nm) [1]'},
+{id:'p7',topic:'super',marks:4,q:'A diffraction grating has 300 lines per mm. Light of wavelength 600 nm is passed through it. Calculate the angles of the first and second order maxima.',a:'d = 1 / 300 000 = 3.33 × 10⁻⁶ m [1]<br>d sinθ = nλ [1]<br>n = 1: sinθ = 6.0 × 10⁻⁷ / 3.33 × 10⁻⁶ = 0.18, θ = 10° [1]<br>n = 2: sinθ = 0.36, θ = 21° [1]'},
+{id:'p8',topic:'super',marks:2,q:'What is diffraction and when is it most noticeable?',a:'Spreading of waves as they pass through a narrow gap or near an obstacle [1]<br>Most noticeable when the size of the gap is about the same as the wavelength [1]'},
+{id:'p9',topic:'super',marks:4,q:'Describe how the speed of sound can be found using a tuning fork over a tube of air with an adjustable water level.',a:'Hold a tuning fork of known frequency f at the mouth of the tube and vary the water level (air column length) [1]<br>Resonance occurs when a stationary wave forms by incident and reflected sound (node at the water surface) [1]<br>Measure the difference in length between two successive resonances, which equals λ/2 [1]<br>Calculate v = fλ [1]'},
+{id:'p10',topic:'super',marks:2,q:'Compare the pattern from a diffraction grating with that from a double slit.',a:'The maxima from a grating are sharper than the double-slit fringes [1]; and very bright, because more slits let more light through [1]'},
+{id:'p11',topic:'super',marks:3,q:'A microwave emitter faces a metal plate. Describe how the wavelength of the microwaves can be found.',a:'The emitted and reflected waves form a stationary wave [1]<br>Move a detector along the path to locate successive nodes (minima) [1]<br>The distance between neighbouring nodes is λ/2, so double it to find λ [1]'},
+{id:'x1',topic:'efield',marks:2,q:'Define (a) a gravitational field and (b) an electric field.',a:'(a) a region of space in which a mass experiences an (attractive) force due to the presence of another mass [1]<br>(b) a region of space in which a charge experiences an (attractive or repulsive) force due to another charge [1]'},
+{id:'x2',topic:'efield',marks:2,q:'A positive charge is released in an electric field. Describe its motion and the energy changes.',a:'It moves in the direction of the electric field [1]; it gains kinetic energy and loses electric potential energy [1]'}
+];
+
+const $=s=>document.querySelector(s),view=$('#view');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- time rules (Cambridge 9702 paper lengths) ---------- */
+const PRESETS=[
+ {id:'as2',label:'AS structured (75 min for 60 marks)',mpm:75/60,mcq:false},
+ {id:'as1',label:'AS multiple choice (75 min for 40 questions)',mpm:75/40,mcq:true},
+ {id:'a4',label:'A Level structured (120 min for 100 marks)',mpm:120/100,mcq:false},
+ {id:'custom',label:'Custom minutes per mark',mpm:1,mcq:false}];
+
+/* ---------- saved sets (IndexedDB, falls back to memory) ---------- */
+const mem=[];
+const idb={db:null,
+ open(){return this.db||(this.db=new Promise((res,rej)=>{try{const r=indexedDB.open('phys-hub',1);r.onupgradeneeded=()=>r.result.createObjectStore('sets',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))},
+ async all(){try{const db=await this.open();return await new Promise((res,rej)=>{const r=db.transaction('sets').objectStore('sets').getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){return mem.slice()}},
+ async put(v){try{const db=await this.open();await new Promise((res,rej)=>{const r=db.transaction('sets','readwrite').objectStore('sets').put(v);r.onsuccess=res;r.onerror=()=>rej(r.error)})}catch(e){mem.push(v)}},
+ async del(id){try{const db=await this.open();await new Promise((res,rej)=>{const r=db.transaction('sets','readwrite').objectStore('sets').delete(id);r.onsuccess=res;r.onerror=()=>rej(r.error)})}catch(e){const i=mem.findIndex(x=>x.id===id);if(i>=0)mem.splice(i,1)}}};
+const BUILTIN={id:'builtin',name:'From your physics notes (units to electric fields)',builtin:true,mpm:75/60,paper:'as2',qs:QS};
+const BUILTIN_BOOK={id:'revisionbook',name:'P1 Revision Book (Chapters 1–8)',builtin:true,mpm:75/40,paper:'as1',qs:window.PHYSICS_BOOK_QUESTIONS||[]};
+let sets=[BUILTIN,BUILTIN_BOOK],curSet='builtin',sel=new Set(),topicF='all',statF='all';
+
+/* ---------- difficulty estimate (1 to 10) ---------- */
+const DV={easy:/\b(state|name|give|define|what is|identify|list|write down|label)\b/i,
+ mid:/\b(explain|describe|calculate|determine|find|show|sketch|draw|compare|distinguish)\b/i,
+ hard:/\b(derive|deduce|evaluate|suggest|justify|predict|discuss|analyse|analyze|assess|show that|prove|hence)\b/i};
+const plain=h=>(h||'').replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/g,' ').replace(/\s+/g,' ').trim();
+function diffEstimate({marks=1,text='',ans='',mcq=false}){
+ const why=[];let d;
+ if(mcq){d=3;why.push('multiple choice')}
+ else{d=marks<=1?1.5:marks===2?2.5:marks===3?3.5:marks===4?5:marks===5?5.5:marks===6?6.5:marks<=9?6.5:7.5;why.push(marks+' mark'+(marks===1?'':'s'))}
+ const hard=DV.hard.test(text),mid=DV.mid.test(text),easy=DV.easy.test(text);
+ if(hard){d+=1.5;why.push('hard command word')}else if(mid){d+=.5}else if(easy){d-=.5;why.push('recall wording')}
+ const parts=(text.match(/\(\s*[a-d]\s*\)/g)||[]).length;
+ if(parts>2){d+=Math.min(1.5,(parts-2)*.5);why.push(parts+' parts')}
+ const nums=(text.match(/\d+(\.\d+)?/g)||[]).length;
+ if(/calculate|determine|find/i.test(text)&&nums>=3){d+=1;why.push('calculation with several values')}
+ const aw=ans?ans.split(/\s+/).length:0;
+ if(aw>120){d+=1;why.push('long mark scheme')}else if(aw>60){d+=.5}
+ if(text.length>600)d+=.5;
+ d=Math.max(1,Math.min(10,Math.round(d)));
+ return{d,why:why.join(', ')};
+}
+const dcls=d=>d<=3?'d1':d<=6?'d2':'d3';
+const dpill=d=>`<span class="pill ${dcls(d)}" title="Difficulty ${d} of 10">${d}/10</span>`;
+function qDiff(q){const e=diffEstimate({marks:q.marks,text:q.txt||plain(q.q),ans:q.ansTxt||plain(q.a),mcq:q.type==='mcq'});return e}
+function ensureBank(){
+ const ovr=store.get('p-diffovr',{});
+ [BUILTIN,BUILTIN_BOOK].forEach(S=>S.qs.forEach((q,i)=>{
+  if(!q.id)q.id='q'+(i+1);
+  q.bankNo=(S.id==='builtin'?0:BUILTIN.qs.length)+i+1;
+  const e=q.preRated?{d:q.diff,why:q.why}:qDiff(q);
+  q.diffAuto=e.d;q.why=e.why;q.diff=ovr[q.id]||e.d;
+ }));
+ let top=Math.max(BUILTIN.qs.length+BUILTIN_BOOK.qs.length,+store.get('p-bankN',0)||0);
+ sets.forEach(S=>{if(!S.builtin)S.qs.forEach(q=>{if(q.bankNo)top=Math.max(top,q.bankNo)})});
+ const jobs=[];
+ sets.filter(S=>!S.builtin).sort((a,b)=>a.created-b.created).forEach(S=>{let dirty=false;
+  S.qs.forEach(q=>{if(!q.bankNo){q.bankNo=++top;dirty=true}if(!q.diff){const e=qDiff(q);q.diff=e.d;q.diffAuto=e.d;q.why=e.why;dirty=true}});
+  if(dirty)jobs.push(idb.put(S))});
+ store.set('p-bankN',top);return Promise.all(jobs);
+}
+async function loadSets(){const u=await idb.all();sets=[BUILTIN,BUILTIN_BOOK,...u.sort((a,b)=>b.created-a.created)];await ensureBank()}
+
+/* ---------- banner + routing ---------- */
+const BAN={
+ notes:['Notes · Konspekt','Study notes from your AS Level Physics PDF, ten topics, with Uzbek key terms. Every topic has matching timed questions.'],
+ practice:['Timed practice · Vaqtli mashq','Choose questions from your notes, the 879-question P1 Revision Book, or uploaded papers. Practise against the clock and mark your answers.'],
+ upload:['Add PDF questions','Upload a question paper PDF and its mark scheme. The site splits it into questions, numbers them in the question bank and rates each from 1 to 10.'],
+ bank:['Question bank · Savollar bazasi','Questions from your notes, the P1 Revision Book (879 Cambridge 9702 questions), and uploaded PDFs in one numbered list, each rated 1 (easy) to 10 (hard).'],
+ results:['Results','Your finished practice sessions, with time use and marks.'],
+ solved:['My solved questions · Yechilganlar','Every question you have answered is saved here with your best mark, your answer and the mark scheme.'],
+ session:['Timed practice','Answer, then reveal the mark scheme.']};
+function route(){
+ const h=location.hash.slice(1)||'notes',m=h.match(/^notes-(\w+)$/);
+ const k=m?'notes':h;
+ document.querySelectorAll('#tabs a').forEach(a=>a.dataset.t===(k==='session'?'practice':k)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ const b=BAN[k]||BAN.notes;$('#banner').innerHTML=`<h1>${b[0]}</h1><p>${b[1]}</p>`;
+ if(k!=='session'&&run&&run.phase!=='done'&&k!=='results'){/* keep session alive in memory */}
+ if(k==='notes')notesView(m?m[1]:store.get('p-lastTopic','units'));
+ else if(k==='practice')practiceView();
+ else if(k==='upload')uploadView();
+ else if(k==='results')resultsView();
+ else if(k==='solved')solvedView();
+ else if(k==='bank')bankView();
+ else if(k==='session')sessionView();
+ else notesView('units');
+ clockUpdate();
+}
+addEventListener('hashchange',()=>{route();window.scrollTo({top:0})});
+
+/* ---------- notes ---------- */
+function notesView(id){
+ if(!NOTES[id])id='units';store.set('p-lastTopic',id);
+ const T=TOPICS.find(t=>t.id===id),n=QS.filter(q=>q.topic===id).length;
+ view.innerHTML=`<div class="nlayout"><nav class="card toc" aria-label="Topics">${TOPICS.map(t=>`<a href="#notes-${t.id}" aria-current="${t.id===id}">${t.t}<small>${t.uz}</small></a>`).join('')}</nav>
+ <article class="card note"><h2>${T.t}</h2><div class="sub">${T.uz} · ${T.s} of your PDF</div>${NOTES[id]}
+ <div class="row" style="margin-top:20px"><button class="btn primary" id="pt">Practise this topic (${n} questions)</button></div></article></div>
+ <div class="card pad" style="margin-top:18px"><h3 style="margin-top:0">Key terms · Asosiy atamalar</h3><div class="gloss">${GLOSS.map(g=>`<div><b>${g[0]}</b><i>${g[1]}</i><br><span class="muted">${g[2]}</span></div>`).join('')}</div></div>`;
+ $('#pt').onclick=()=>{curSet='builtin';topicF=id;statF='all';sel=new Set(QS.filter(q=>q.topic===id).map(q=>q.id));location.hash='practice'};
+}
+
+/* ---------- practice setup ---------- */
+function setQs(S){return S.qs.map((q,i)=>({...q,id:q.id??('q'+(i+1)),num:q.num??(i+1),_sid:S.id,_sname:S.name,_mpm:store.get('pmpm-'+S.id,S.mpm)}))}
+async function practiceView(){
+ await loadSets();
+ const S=sets.find(s=>s.id===curSet)||sets[0];curSet=S.id;
+ const qs=setQs(S).filter(q=>(S.id==='builtin'&&topicF!=='all'?q.topic===topicF:true)&&(statF==='all'||(statF==='none'?pstat(q)==='none':statF==='partial'?pstat(q)==='partial':pstat(q)==='solved')));
+ if(!sel.size)qs.forEach(q=>sel.add(q.id));
+ const pr=store.get('pmpm-'+S.id,S.mpm);
+ view.innerHTML=`<div class="sets">${sets.map(s=>`<div class="card set" role="button" tabindex="0" data-id="${s.id}" aria-pressed="${s.id===S.id}"><b>${esc(s.name)}</b><span class="muted small">${s.qs.length} questions${s.builtin?' · built in':' · uploaded'}</span>${s.builtin?'':`<span><button class="btn sm danger" data-del="${s.id}">Delete</button></span>`}</div>`).join('')}
+ <a class="card set" href="#upload" style="text-decoration:none;color:inherit;justify-content:center;align-items:center;border-style:dashed"><b>+ Add PDF questions</b><span class="muted small">Question paper and mark scheme</span></a></div>
+ <div class="card pad" style="margin-bottom:14px"><div class="row" style="justify-content:space-between">
+  <div class="row"><label class="f">Time rule<select id="rule">${PRESETS.map(p=>`<option value="${p.id}" ${Math.abs(p.mpm-pr)<1e-6&&p.id!=='custom'?'selected':''}>${p.label}</option>`).join('')}</select></label>
+  <label class="f">Minutes per mark<input type="number" id="mpm" step="0.05" min="0.2" max="5" value="${(+pr).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')}" style="width:100px"></label></div>
+  <div><b id="tot"></b><div class="muted small">Cambridge 9702 paper lengths. You can edit the minutes per mark.</div></div></div></div>
+ ${S.id==='builtin'?`<div class="chips" style="margin-bottom:12px"><button class="chip" data-tp="all" aria-pressed="${topicF==='all'}">All topics</button>${TOPICS.map(t=>`<button class="chip" data-tp="${t.id}" aria-pressed="${topicF===t.id}">${t.t}</button>`).join('')}</div><p class="muted small" style="margin:0 0 12px">The notes give no marks, so the marks here are my estimates from the answer points.</p>`:''}
+ ${S.id==='revisionbook'?'<p class="muted small" style="margin:0 0 12px">All 879 questions are Cambridge 9702 Paper 1 multiple-choice questions, kept with their original diagrams and paper references. Every question has its official answer from the answer key at the end of the book, so your choice is marked automatically when you reveal the answer. Difficulty ratings are estimates and can be changed in the Question Bank.</p>':''}
+ <div class="chips" style="margin-bottom:12px"><span class="muted small" style="align-self:center">Show:</span>${[['all','All'],['none','Not tried'],['partial','Need revision'],['solved','Solved']].map(([v,l])=>`<button class="chip" data-sf="${v}" aria-pressed="${statF===v}">${l}</button>`).join('')}</div>
+ <div class="card tbl"><table><thead><tr><th><input type="checkbox" id="all" aria-label="Select all"></th><th>#</th><th>Question</th><th>Marks</th><th>Level</th><th>Time</th><th>Saved</th></tr></thead><tbody id="qrows"></tbody></table></div>
+ <div class="row" style="margin-top:14px"><button class="btn primary" id="go">Start timed practice</button><span class="muted small" id="gohint"></span></div>`;
+ const mpmEl=$('#mpm');
+ const draw=()=>{const m=+mpmEl.value||1;
+  $('#qrows').innerHTML=qs.map(q=>`<tr class="${sel.has(q.id)?'sel':''}" data-id="${q.id}"><td><input type="checkbox" ${sel.has(q.id)?'checked':''} aria-label="Select question"></td><td class="small">${S.id==='builtin'?(TOPICS.find(t=>t.id===q.topic)?.t||''):S.id==='revisionbook'?'Ch '+q.chapter+' · Q'+q.num:'Q'+q.num}</td>
+  <td>${q.q?`<span class="small">${q.q.replace(/<br>/g,' ').slice(0,110)}…</span>`:`<img class="thumb" alt="Question ${q.num}" src="${q.qImgs[0]}">`}</td><td>${q.marks}</td><td>${dpill(q.diff||1)}</td><td>${fmt(q.marks*m*60)}</td><td>${(()=>{const st=pstat(q),o=prog()[q._sid+'|'+q.id];return st==='solved'?'<span class="pill ok">Solved</span>':st==='partial'?`<span class="pill warn">Best ${o.best}/${q.marks}</span>`:'<span class="muted small">Not tried</span>'})()}</td></tr>`).join('');
+  const chosen=qs.filter(q=>sel.has(q.id));const t=chosen.reduce((a,q)=>a+q.marks*m*60,0);
+  $('#tot').textContent=`${chosen.length} selected · ${chosen.reduce((a,q)=>a+q.marks,0)} marks · ${Math.round(t/60)} min`;
+  $('#go').disabled=!chosen.length;$('#all').checked=chosen.length===qs.length&&qs.length>0;
+  document.querySelectorAll('#qrows tr').forEach(r=>r.onclick=e=>{const id=r.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);draw()});};
+ draw();
+ $('#all').onchange=e=>{qs.forEach(q=>e.target.checked?sel.add(q.id):sel.delete(q.id));draw()};
+ $('#rule').onchange=e=>{const p=PRESETS.find(x=>x.id===e.target.value);if(p.id!=='custom')mpmEl.value=p.mpm.toFixed(3).replace(/0+$/,'');store.set('pmpm-'+S.id,+mpmEl.value);draw()};
+ mpmEl.oninput=()=>{store.set('pmpm-'+S.id,+mpmEl.value||1);draw()};
+ view.querySelectorAll('.set[data-id]').forEach(el=>{const go=()=>{curSet=el.dataset.id;sel=new Set();topicF='all';statF='all';practiceView()};el.onclick=e=>{if(e.target.dataset.del)return;go()};el.onkeydown=e=>{if(e.key==='Enter')go()}});
+ view.querySelectorAll('[data-del]').forEach(b=>b.onclick=async e=>{e.stopPropagation();if(b.dataset.sure){await idb.del(b.dataset.del);curSet='builtin';practiceView()}else{b.dataset.sure=1;b.textContent='Press again to delete'}});
+ view.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{topicF=b.dataset.tp;sel=new Set();practiceView()});
+ view.querySelectorAll('[data-sf]').forEach(b=>b.onclick=()=>{statF=b.dataset.sf;sel=new Set();practiceView()});
+ $('#go').onclick=()=>startRun(S,qs.filter(q=>sel.has(q.id)),+mpmEl.value||1);
+}
+
+
+/* ---------- saved progress: every answered question is remembered ---------- */
+const PKEY='phys-progress';
+const prog=()=>store.get(PKEY,{});
+function saveProg(q,gained,used,limit,ans){
+ const P=prog(),k=q._sid+'|'+q.id,o=P[k]||{attempts:0,best:0};
+ P[k]={setId:q._sid,setName:q._sname,qid:q.id,num:q.num,topic:q.topic||'',marks:q.marks,best:Math.max(o.best||0,gained),last:gained,attempts:(o.attempts||0)+1,used,limit,ans:String(ans||'').slice(0,4000),date:Date.now()};
+ store.set(PKEY,P);
+}
+function pstat(q){const o=prog()[q._sid+'|'+q.id];return !o?'none':o.best>=q.marks?'solved':'partial'}
+
+/* ---------- timed session ---------- */
+let run=null;
+function startRun(S,items,mpm){run={set:S,name:S.name,items:items.map(q=>({...q,_mpm:mpm||q._mpm||1})),mpm,i:0,res:[],started:Date.now()};beginQ();location.hash='session'}
+function cur(){return run.items[run.i]}
+function beginQ(){run.phase='answer';run.t0=Date.now();run.limit=Math.round(cur().marks*(cur()._mpm||run.mpm)*60);run.ans='';run.choice=null;run.gained=null;run.used=0}
+function elapsed(){return(Date.now()-run.t0)/1000}
+function clockUpdate(){
+ const c=$('#clock');if(!run||run.phase!=='answer'||location.hash!=='#session'){c.classList.remove('on');return}
+ c.classList.add('on');const left=run.limit-elapsed();$('#clockLab').textContent=left>=0?'Left':'Over';$('#clockT').textContent=(left<0?'+':'')+fmt(Math.abs(left));c.classList.toggle('low',left<run.limit*.2);
+ const t=$('#bigtimer');if(t){t.textContent=(left<0?'+':'')+fmt(Math.abs(left));t.classList.toggle('low',left<run.limit*.2);$('#tmsg').textContent=left<0?'Time is up. Finish your thought, then reveal the mark scheme.':'Time allowed for this question'}
+}
+setInterval(clockUpdate,500);
+function qHtml(q){return q.q?`<div class="card pad qq">${q.q}</div>`:`<div class="paper">${q.qImgs.map(s=>`<img src="${s}" alt="Question ${q.num}">`).join('')}</div>`}
+function aHtml(q){
+ if(q.a)return `<div class="ans"><b>Mark scheme · model answer</b><br>${q.a}</div>`;
+ const parts=[];if(q.aImgs&&q.aImgs.length)parts.push(`<div class="paper" style="margin-top:12px">${q.aImgs.map(s=>`<img src="${s}" alt="Mark scheme">`).join('')}</div>`);
+ if(q.key)parts.push(`<div class="ans"><b>Correct answer: ${q.key}</b></div>`);
+ return parts.join('')||`<div class="fb">No mark scheme was matched to this question. Compare with your teacher’s answer and mark yourself.</div>`;
+}
+function sessionView(){
+ if(!run||run.phase==='done'){location.hash='practice';return}
+ const q=cur(),n=run.items.length,rev=run.phase==='review';
+ const mcq=q.type==='mcq';
+ view.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="pill">Question ${run.i+1} of ${n}</span><span class="pill warn">${q.marks} ${q.marks===1?'mark':'marks'}</span>${q.bankNo?`<span class="pill">Bank no. ${q.bankNo}</span>`:''}${q.diff?dpill(q.diff):''}<span class="muted small">${esc(run.name)}</span><button class="btn sm danger" id="quit">End session</button></div>
+ <div class="prog" style="margin-bottom:14px"><i style="width:${run.i/n*100}%"></i></div>
+ <div class="run"><div>${qHtml(q)}${rev?aHtml(q):''}</div><aside class="side">
+  <div class="card pad"><div class="timer ${!rev&&run.limit-elapsed()<run.limit*.2?'low':''}" id="bigtimer">${rev?fmt(run.used):fmt(run.limit)}</div><div class="muted small" style="text-align:center" id="tmsg">${rev?'Time you used':'Time allowed for this question'}</div>
+  ${rev?`<div class="muted small" style="text-align:center;margin-top:4px">Allowed: ${fmt(run.limit)}</div>`:''}</div>
+  <div class="card pad"><h3 style="margin-top:0">Your answer · Javob</h3>
+  ${mcq?`<div class="mcq">${['A','B','C','D'].map(l=>`<button data-l="${l}" aria-pressed="${run.choice===l}" ${rev?'disabled':''}>${l}</button>`).join('')}</div>`
+       :`<textarea id="ans" ${rev?'readonly':''} placeholder="Write your answer here, as you would in the exam">${esc(run.ans)}</textarea>`}
+  ${rev?reviewPanel(q,mcq):`<div class="row" style="margin-top:12px"><button class="btn primary" id="reveal">Reveal mark scheme</button></div>`}
+  </div></aside></div>`;
+ $('#ans')?.addEventListener('input',e=>run.ans=e.target.value);
+ view.querySelectorAll('.mcq button').forEach(b=>b.onclick=()=>{run.choice=b.dataset.l;view.querySelectorAll('.mcq button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ $('#reveal')?.addEventListener('click',reveal);
+ $('#quit').onclick=e=>{if(e.target.dataset.sure)finish();else{e.target.dataset.sure=1;e.target.textContent='Press again to end'}};
+ view.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{run.gained=+b.dataset.g;sessionView()});
+ $('#next')?.addEventListener('click',nextQ);
+ clockUpdate();
+}
+function reveal(){
+ const q=cur();run.used=Math.round(elapsed());run.phase='review';
+ if(q.key&&run.choice!=null)run.gained=run.choice===q.key?q.marks:0;
+ if(q.key&&run.choice==null)run.gained=0;
+ run.auto=!!q.key;sessionView();window.scrollTo({top:0});
+}
+function feedback(q,gained,used,limit){
+ const r=gained/q.marks,out=[];
+ if(r===1)out.push('<b>Full marks.</b> Keep using the wording of the mark scheme.');
+ else if(r>=.5)out.push(`<b>Good, but ${q.marks-gained} ${q.marks-gained===1?'mark':'marks'} lost.</b> Find each point in the mark scheme that your answer missed and write it next to your answer.`);
+ else out.push(`<b>This needs work.</b> Re-read the notes${q.topic?` on <a href="#notes-${q.topic}">${TOPICS.find(t=>t.id===q.topic).t}</a>`:''}, then try the question again without looking.`);
+ out.push(used<=limit?`Time: ${fmt(used)} of ${fmt(limit)}. ${used<limit*.5&&r<1?'You finished early. Use spare time to check units and key words.':'Within the time allowed.'}`:`Time: ${fmt(used)} against ${fmt(limit)} allowed, so ${fmt(used-limit)} over. In a real paper this time is taken from other questions.`);
+ return out.map(x=>`<div>${x}</div>`).join('');
+}
+function reviewPanel(q,mcq){
+ let h='';
+ if(run.auto){const ok=run.gained===q.marks;h+=`<div class="fb"><span class="pill ${ok?'ok':'bad'}">${ok?'Correct':'Incorrect'}</span> You chose <b>${run.choice||'nothing'}</b>. Correct answer: <b>${q.key}</b>.</div>`}
+ else h+=`<div class="fb"><b>Mark yourself</b> against the mark scheme. Marks gained:<div class="chips" style="margin-top:8px">${Array.from({length:q.marks+1},(_,i)=>`<button class="chip" data-g="${i}" aria-pressed="${run.gained===i}">${i}</button>`).join('')}</div></div>`;
+ if(run.gained!=null)h+=`<div class="fb" style="background:var(--gold-soft)">${feedback(q,run.gained,run.used,run.limit)}</div>`;
+ h+=`<div class="row" style="margin-top:12px"><button class="btn primary" id="next" ${run.gained==null?'disabled':''}>${run.i+1<run.items.length?'Next question':'Finish and see results'}</button></div>`;
+ return h;
+}
+function nextQ(){
+ const q=cur();saveProg(q,run.gained,run.used,run.limit,run.ans||run.choice);run.res.push({id:q.id,num:q.num,topic:q.topic||'',marks:q.marks,gained:run.gained,used:run.used,limit:run.limit,ans:run.ans||run.choice||''});
+ if(run.i+1>=run.items.length)finish();else{run.i++;beginQ();sessionView();window.scrollTo({top:0})}
+}
+function finish(){
+ if(run.phase==='answer'||run.phase==='review'){}
+ run.phase='done';const rec={date:Date.now(),name:run.name,items:run.res};
+ if(!run.res.length){location.hash='practice';return}
+ {const h=store.get('phys-history',[]);h.unshift(rec);store.set('phys-history',h.slice(0,30))}
+ last=rec;location.hash='results'
+}
+let last=null;
+
+/* ---------- results ---------- */
+function resultsView(){
+ const hist=store.get('phys-history',[]);const L=last||hist[0];
+ if(!L){view.innerHTML=`<div class="card pad">No finished sessions yet. Start a timed practice and your results will appear here.</div>`;return}
+ const m=L.items.reduce((a,x)=>a+x.marks,0),g=L.items.reduce((a,x)=>a+x.gained,0),u=L.items.reduce((a,x)=>a+x.used,0),lim=L.items.reduce((a,x)=>a+x.limit,0);
+ const byT={};L.items.forEach(x=>{if(x.topic){(byT[x.topic]=byT[x.topic]||{g:0,m:0}).g+=x.gained;byT[x.topic].m+=x.marks}});
+ const weak=Object.entries(byT).filter(([k,v])=>v.g/v.m<.6).map(([k])=>k);
+ view.innerHTML=`<p class="muted small" style="margin-top:0">${esc(L.name)} · ${new Date(L.date).toLocaleString()}</p>
+ <div class="stats"><div class="card stat"><span>Score</span><b>${g} / ${m}</b></div><div class="card stat"><span>Percent</span><b>${Math.round(g/m*100)}%</b></div><div class="card stat"><span>Time used</span><b style="font-family:var(--f-mono);font-size:24px">${fmt(u)}</b></div><div class="card stat"><span>Time allowed</span><b style="font-family:var(--f-mono);font-size:24px">${fmt(lim)}</b></div></div>
+ ${Object.keys(byT).length?`<div class="card pad" style="margin-bottom:14px"><h3 style="margin-top:0">By topic</h3>${Object.entries(byT).map(([k,v])=>`<div class="row" style="margin:8px 0"><span style="width:200px">${TOPICS.find(t=>t.id===k).t}</span><span class="prog" style="flex:1;min-width:100px"><i style="width:${v.g/v.m*100}%"></i></span><span class="small">${v.g}/${v.m}</span></div>`).join('')}
+ ${weak.length?`<div class="fb" style="background:var(--gold-soft)">Revise next: ${weak.map(k=>`<a href="#notes-${k}">${TOPICS.find(t=>t.id===k).t}</a>`).join(', ')}.</div>`:'<div class="fb" style="background:var(--accent-soft)">All topics at 60% or higher.</div>'}</div>`:''}
+ <div class="card tbl"><table><thead><tr><th>Question</th><th>Marks</th><th>Time</th><th>Result</th></tr></thead><tbody>${L.items.map(x=>`<tr><td>${x.topic?TOPICS.find(t=>t.id===x.topic).t:'Q'+x.num}</td><td>${x.gained} / ${x.marks}</td><td class="small">${fmt(x.used)} of ${fmt(x.limit)}</td><td><span class="pill ${x.gained===x.marks?'ok':x.gained/x.marks>=.5?'warn':'bad'}">${x.gained===x.marks?'Full':x.gained/x.marks>=.5?'Partial':'Review'}</span>${x.used>x.limit?' <span class="pill bad">Over time</span>':''}</td></tr>`).join('')}</tbody></table></div>
+ <p class="muted small" style="margin:12px 0 0">All of these answers are saved in <a href="#solved">My solved</a>.</p>
+ <div class="row" style="margin-top:14px">${L.items.some(x=>x.gained<x.marks)?'<button class="btn primary" id="retry">Retry the questions where I lost marks</button>':''}<a class="btn" href="#practice">Back to practice</a></div>
+ ${hist.length>1?`<h3>Earlier sessions</h3><div class="card tbl"><table><tbody>${hist.slice(1,8).map(h=>{const mm=h.items.reduce((a,x)=>a+x.marks,0),gg=h.items.reduce((a,x)=>a+x.gained,0);return `<tr><td class="small">${new Date(h.date).toLocaleDateString()}</td><td>${esc(h.name)}</td><td>${gg} / ${mm} (${Math.round(gg/mm*100)}%)</td></tr>`}).join('')}</tbody></table></div>`:''}`;
+ $('#retry')?.addEventListener('click',()=>{const ids=new Set(L.items.filter(x=>x.gained<x.marks).map(x=>x.id));const S=sets.find(s=>s.name===L.name)||BUILTIN;startRun(S,setQs(S).filter(q=>ids.has(q.id)),run?run.mpm:S.mpm)});
+}
+
+
+/* ---------- My solved ---------- */
+async function solvedView(){
+ await loadSets();
+ const P=Object.values(prog()),F=store.get('p-solvedF','all'),TF=store.get('p-solvedT','all');
+ const solved=P.filter(o=>o.best>=o.marks).length,part=P.filter(o=>o.best<o.marks).length,tries=P.reduce((a,o)=>a+o.attempts,0);
+ if(!P.length){view.innerHTML=`<div class="card pad"><h3 style="margin-top:0">Nothing saved yet</h3><p class="muted">Every question you answer in a timed practice is saved here automatically, with your best mark and your last answer. <a href="#practice">Start a practice</a>.</p></div>`+backupHtml();bindBackup();return}
+ const rows=P.filter(o=>(F==='all'||(F==='solved'?o.best>=o.marks:o.best<o.marks))&&(TF==='all'||o.topic===TF)).sort((a,b)=>b.date-a.date);
+ const topics=[...new Set(P.map(o=>o.topic).filter(Boolean))];
+ view.innerHTML=`<div class="stats"><div class="card stat"><span>Solved in full</span><b>${solved}</b></div><div class="card stat"><span>Need revision</span><b>${part}</b></div><div class="card stat"><span>Questions saved</span><b>${P.length}</b></div><div class="card stat"><span>Attempts</span><b>${tries}</b></div></div>
+ <div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="chips">${[['all','All'],['solved','Solved'],['part','Need revision']].map(([v,l])=>`<button class="chip" data-f="${v}" aria-pressed="${F===v}">${l}</button>`).join('')}</div>
+ <div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:8px">Topic<select id="tf"><option value="all">All topics</option>${topics.map(t=>`<option value="${t}" ${TF===t?'selected':''}>${TOPICS.find(x=>x.id===t)?.t||t}</option>`).join('')}</select></label>
+ ${part?`<button class="btn primary" id="revall">Practise all that need revision (${part})</button>`:''}</div></div>
+ <div id="slist">${rows.map(o=>{const S=sets.find(s=>s.id===o.setId),q=S&&setQs(S).find(x=>x.id===o.qid),full=o.best>=o.marks;
+  return `<details class="card" style="margin-bottom:10px" data-k="${o.setId}|${o.qid}"><summary style="padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill ${full?'ok':'warn'}">${full?'Solved':'Best '+o.best+'/'+o.marks}</span><b style="font-weight:600">${o.topic?(TOPICS.find(t=>t.id===o.topic)?.t||''):esc(o.setName)+' · Q'+o.num}</b>${q&&q.q?`<span class="muted small" style="flex-basis:100%">${esc(q.q.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,90))}…</span>`:''}<span class="muted small">${o.marks} marks · ${o.attempts} ${o.attempts===1?'attempt':'attempts'} · ${new Date(o.date).toLocaleDateString()}</span></summary>
+  <div class="pad" style="border-top:1px solid var(--line)">${q?qHtml(q):'<p class="muted">This question set was deleted, so the question is no longer available.</p>'}
+  <div class="fb"><b>Your last answer</b> (${o.last}/${o.marks}, ${fmt(o.used)} of ${fmt(o.limit)})<br>${o.ans?esc(o.ans).replace(/\n/g,'<br>'):'<span class="muted">No answer typed</span>'}</div>
+  ${q?aHtml(q):''}
+  <div class="row" style="margin-top:12px">${q?`<button class="btn primary" data-again="${o.setId}|${o.qid}">Practise again</button>`:''}${o.topic?`<a class="btn" href="#notes-${o.topic}">Open the notes</a>`:''}<button class="btn danger" data-rm="${o.setId}|${o.qid}">Remove from saved</button></div></div></details>`}).join('')||'<div class="card pad muted">Nothing matches these filters.</div>'}</div>`+backupHtml();
+ view.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{store.set('p-solvedF',b.dataset.f);solvedView()});
+ $('#tf')?.addEventListener('change',e=>{store.set('p-solvedT',e.target.value);solvedView()});
+ const find=k=>{const [sid,...r]=k.split('|'),qid=r.join('|'),S=sets.find(s=>s.id===sid);return S&&setQs(S).find(x=>x.id===qid)};
+ view.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{const q=find(b.dataset.again);if(q)startRun({name:'Practising saved questions'},[q],q._mpm)});
+ view.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){const Pp=prog();delete Pp[b.dataset.rm];store.set(PKEY,Pp);solvedView()}else{b.dataset.sure=1;b.textContent='Press again to remove'}});
+ $('#revall')?.addEventListener('click',()=>{const items=P.filter(o=>o.best<o.marks).map(o=>find(o.setId+'|'+o.qid)).filter(Boolean);if(items.length)startRun({name:'Revision of saved questions'},items,0)});
+ bindBackup();
+}
+function backupHtml(){return `<details class="card pad" style="margin-top:16px"><summary>Backup and restore</summary><p class="muted small">Your solved questions are stored in this browser. Copy this code to keep a backup or to move to another device (questions from uploaded PDFs must be uploaded again there).</p>
+ <textarea id="bk" readonly style="min-height:80px">${esc(JSON.stringify(prog()))}</textarea><div class="row" style="margin:8px 0 14px"><button class="btn" id="cpy">Copy backup code</button></div>
+ <textarea id="rs" placeholder="Paste a backup code here" style="min-height:70px"></textarea><div class="row" style="margin-top:8px"><button class="btn" id="restore">Restore</button><span class="small muted" id="rsmsg"></span></div></details>`}
+function bindBackup(){
+ $('#cpy')?.addEventListener('click',async()=>{const t=$('#bk');try{await navigator.clipboard.writeText(t.value);toast('Copied')}catch(e){t.select();toast('Press Ctrl+C to copy')}});
+ $('#restore')?.addEventListener('click',()=>{try{const inc=JSON.parse($('#rs').value),P=prog();let n=0;Object.entries(inc).forEach(([k,v])=>{if(v&&typeof v==='object'&&'qid' in v&&'marks' in v){const o=P[k];if(!o||v.date>o.date){P[k]={...v,best:Math.max(v.best||0,o?.best||0)}}n++}});store.set(PKEY,P);$('#rsmsg').textContent=`Restored ${n} questions.`;setTimeout(solvedView,600)}catch(e){$('#rsmsg').textContent='That code could not be read.'}});
+}
+
+/* ---------- PDF splitting ---------- */
+let upl={};
+async function readPages(pdf,onp){
+ const pages=[];
+ for(let i=1;i<=pdf.numPages;i++){
+  onp&&onp(i,pdf.numPages);
+  const pg=await pdf.getPage(i),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
+  const items=tc.items.map(t=>{const h=Math.abs(t.height||t.transform[3]||10);return{s:t.str.trim(),x:t.transform[4],h,top:vp.height-t.transform[5]-h,w:t.width}}).filter(t=>t.s);
+  const text=items.map(t=>t.s).join(' ');
+  pages.push({pg,w:vp.width,h:vp.height,items,text,tail:/BLANK PAGE|Permission to reproduce/i.test(text)});
+ }
+ return pages;
+}
+function limits(pages,kind,o){
+ pages.forEach(p=>{
+  let hdr=p.h*(kind==='ms'?o.msTop:o.qpTop);
+  if(kind==='ms'){const g=p.items.find(t=>/^Guidance$/i.test(t.s)&&t.top<p.h*.35);if(g)hdr=g.top+g.h+5}
+  const f=p.items.filter(t=>t.top>p.h*.86&&/©|UCLES|Turn over|Page \d/i.test(t.s));
+  p.hdr=hdr;p.ftr=f.length?Math.min(...f.map(t=>t.top))-3:p.h*(1-o.bot);
+ });
+}
+function findStarts(pages,from,rx,zone){
+ const starts=[];let cur=0;
+ for(let p=from;p<pages.length;p++){const pg=pages[p];if(starts.length&&pg.tail)break;
+  const c=pg.items.filter(t=>t.x<pg.w*zone&&t.top>=pg.hdr&&t.top<pg.ftr&&rx.test(t.s)).sort((a,b)=>a.top-b.top);
+  for(const t of c){const n=parseInt(t.s,10);if(n===cur+1){cur=n;starts.push({n,page:p,top:t.top})}}}
+ return starts;
+}
+function makeRegions(pages,starts,kind){
+ let lastP=pages.length-1;const tp=pages.findIndex((p,i)=>i>starts[0].page&&p.tail);if(tp>0)lastP=tp-1;
+ return starts.map((s,k)=>{
+  const nx=starts[k+1],end=nx?nx.page:lastP,regs=[];let total=null,marks=0,txt='';
+  for(let p=s.page;p<=end;p++){
+   const pg=pages[p];if(p>s.page&&pg.tail)break;
+   let y0=p===s.page?Math.max(pg.hdr,s.top-4):pg.hdr,y1=pg.ftr;
+   if(nx&&nx.page===p)y1=Math.min(y1,nx.top-5);
+   if(y1-y0<14)continue;
+   txt+=' '+pg.items.filter(t=>t.top>=y0&&t.top<y1).map(t=>t.s).join(' ');
+   let stop=false;
+   if(kind==='qp'){
+    const inr=pg.items.filter(t=>t.top>=y0&&t.top<y1);
+    inr.forEach(t=>{const m=t.s.match(/^\[(\d{1,2})\]$/);if(m)marks+=+m[1]});
+    const tt=inr.find(t=>/\[Total:\s*\d+\]/i.test(t.s));
+    if(tt){total=+tt.s.match(/\[Total:\s*(\d+)\]/i)[1];y1=Math.min(y1,tt.top+tt.h+6);stop=true}
+   }
+   regs.push({p,y0,y1});if(stop)break;
+  }
+  return{n:s.n,regs,marks:total??marks,txt:txt.replace(/\s+/g,' ').trim()};
+ });
+}
+const pcache=new Map();
+async function renderPage(pages,p,scale){
+ if(pcache.has(p))return pcache.get(p);
+ const vp=pages[p].pg.getViewport({scale}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
+ await pages[p].pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;pcache.set(p,c);return c;
+}
+async function cropRegions(pages,regs,scale){
+ const parts=[];
+ for(const r of regs){const c=await renderPage(pages,r.p,scale);const y0=Math.floor(r.y0*scale),h=Math.max(1,Math.ceil((r.y1-r.y0)*scale));parts.push({c,y0,h})}
+ const W=parts[0].c.width,H=parts.reduce((a,p)=>a+p.h,0),out=document.createElement('canvas');out.width=W;out.height=H;
+ const x=out.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);let y=0;
+ for(const p of parts){x.drawImage(p.c,0,p.y0,W,p.h,0,y,W,p.h);y+=p.h}
+ return out.toDataURL('image/jpeg',.85);
+}
+function mcqKey(pages,from){
+ const tok=[];pages.slice(from).forEach(p=>p.items.forEach(t=>tok.push(t.s)));const key={};
+ for(let i=0;i<tok.length-1;i++){if(/^\d{1,2}$/.test(tok[i])&&/^[ABCD]$/.test(tok[i+1])){const n=+tok[i];if(!(n in key))key[n]=tok[i+1]}
+  else{const m=tok[i].match(/^(\d{1,2})\s+([ABCD])$/);if(m&&!(+m[1] in key))key[+m[1]]=m[2]}}
+ return key;
+}
+async function openPdf(file){const buf=await file.arrayBuffer();return pdfjsLib.getDocument({data:buf}).promise}
+
+
+/* ---------- question bank ---------- */
+let bF={band:'all',src:'all',st:'all',q:'',sort:'no'},bSel=new Set();
+async function bankView(){
+ await loadSets();
+ const all=sets.flatMap(S=>setQs(S).map(q=>({...q,_set:S})));
+ const key=q=>q._sid+'|'+q.id;
+ const bandOk=q=>bF.band==='all'||(bF.band==='easy'?q.diff<=3:bF.band==='mid'?q.diff>=4&&q.diff<=6:q.diff>=7);
+ let rows=all.filter(q=>bandOk(q)&&(bF.src==='all'||q._sid===bF.src)&&(bF.st==='all'||pstat(q)===bF.st)&&(!bF.q||(plain(q.q||q.txt||'')+' '+q.num+' '+q.bankNo).toLowerCase().includes(bF.q.toLowerCase())));
+ rows.sort(bF.sort==='easy'?(a,b)=>a.diff-b.diff||a.bankNo-b.bankNo:bF.sort==='hard'?(a,b)=>b.diff-a.diff||a.bankNo-b.bankNo:(a,b)=>a.bankNo-b.bankNo);
+ const dist=Array.from({length:10},(_,i)=>all.filter(q=>q.diff===i+1).length),mx=Math.max(1,...dist);
+ view.innerHTML=`<div class="card pad"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${all.length} questions in the bank</h3><span class="muted small">${sets.length} source${sets.length===1?'':'s'} · next number ${all.reduce((a,q)=>Math.max(a,q.bankNo),0)+1}</span></div>
+ <div class="bstats" aria-label="Questions per difficulty">${dist.map((n,i)=>`<i style="height:${Math.max(4,n/mx*100)}%" title="Level ${i+1}: ${n}"></i>`).join('')}</div><div class="blab">${dist.map((n,i)=>`<span>${i+1}<br>${n}</span>`).join('')}</div>
+ <p class="muted small" style="margin:10px 0 0">Difficulty is an automatic estimate (marks, command words, number of parts, calculation steps, mark scheme length). Click a level in the table to change it.</p></div>
+ <div class="card pad" style="margin-top:16px"><div class="row" style="align-items:flex-end;gap:14px">
+ <div class="chips">${[['all','All levels'],['easy','Easy 1 to 3'],['mid','Medium 4 to 6'],['hard','Hard 7 to 10']].map(([v,l])=>`<button class="chip" data-b="${v}" aria-pressed="${bF.band===v}">${l}</button>`).join('')}</div>
+ <label class="f">Source<select id="bsrc"><option value="all">All sources</option>${sets.map(S=>`<option value="${S.id}" ${bF.src===S.id?'selected':''}>${esc(S.name)}</option>`).join('')}</select></label>
+ <label class="f">Status<select id="bst">${[['all','Any'],['none','Not tried'],['partial','Need revision'],['solved','Solved']].map(([v,l])=>`<option value="${v}" ${bF.st===v?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label class="f">Sort<select id="bsort">${[['no','Bank number'],['easy','Easiest first'],['hard','Hardest first']].map(([v,l])=>`<option value="${v}" ${bF.sort===v?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label class="f" style="flex:1;min-width:160px">Search<input type="text" id="bq" value="${esc(bF.q)}" placeholder="number or words"></label></div></div>
+ <div class="card pad" style="margin-top:16px"><div class="row" style="gap:14px;align-items:flex-end"><h3 style="margin:0">Random test</h3>
+ <label class="f">Questions<input type="number" id="rn" value="5" min="1" max="50" style="width:80px"></label>
+ <label class="f">From level<input type="number" id="rlo" value="1" min="1" max="10" style="width:70px"></label>
+ <label class="f">To level<input type="number" id="rhi" value="10" min="1" max="10" style="width:70px"></label>
+ <button class="btn" id="rgo">Start random test</button><span class="muted small" id="rmsg"></span></div></div>
+ <div class="card pad" style="margin-top:16px"><div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="muted small" id="bsum"></span><button class="btn primary" id="bgo">Practise selected</button></div>
+ <div class="tbl"><table><thead><tr><th><input type="checkbox" id="ball" aria-label="Select all shown"></th><th>No.</th><th>Source</th><th>Question</th><th>Marks</th><th>Level</th><th>Saved</th></tr></thead><tbody id="brows">${rows.map(q=>{const st=pstat(q);return `<tr data-k="${key(q)}" class="${bSel.has(key(q))?'sel':''}"><td><input type="checkbox" ${bSel.has(key(q))?'checked':''} aria-label="Select question ${q.bankNo}"></td><td><b>${q.bankNo}</b></td><td class="small">${esc(q._set.id==='revisionbook'?'P1 Revision Book · Ch '+q.chapter:q._set.id==='builtin'?(TOPICS.find(t=>t.id===q.topic)?.t||'Notes'):q._sname)}${q._set.id==='revisionbook'?' · '+q.sourceRef:q._set.builtin?'':' · Q'+q.num}</td>
+ <td>${q.q?`<span class="small">${plain(q.q).slice(0,110)}…</span>`:`<img class="thumb" alt="Question ${q.bankNo}" src="${q.qImgs[0]}">`}</td><td>${q.marks}</td>
+ <td><select class="dsel" data-dq="${key(q)}" aria-label="Difficulty of question ${q.bankNo}" title="${esc(q.why||'')}">${Array.from({length:10},(_,i)=>`<option ${q.diff===i+1?'selected':''}>${i+1}</option>`).join('')}</select></td>
+ <td>${st==='solved'?'<span class="pill ok">Solved</span>':st==='partial'?'<span class="pill warn">Revise</span>':'<span class="muted small">-</span>'}</td></tr>`}).join('')||'<tr><td colspan="7" class="muted">No questions match these filters.</td></tr>'}</tbody></table></div></div>`;
+ const upd=()=>{const ch=rows.filter(q=>bSel.has(key(q)));$('#bsum').textContent=`${rows.length} shown · ${ch.length} selected · ${ch.reduce((a,q)=>a+q.marks,0)} marks`;$('#bgo').disabled=!ch.length;$('#ball').checked=rows.length>0&&ch.length===rows.length};upd();
+ const go=list=>{if(!list.length)return;startRun({id:'bank',name:'Question bank',mpm:0},list,0)};
+ view.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{bF.band=b.dataset.b;bankView()});
+ $('#bsrc').onchange=e=>{bF.src=e.target.value;bankView()};$('#bst').onchange=e=>{bF.st=e.target.value;bankView()};$('#bsort').onchange=e=>{bF.sort=e.target.value;bankView()};
+ $('#bq').onchange=e=>{bF.q=e.target.value.trim();bankView()};
+ $('#ball').onchange=e=>{rows.forEach(q=>e.target.checked?bSel.add(key(q)):bSel.delete(key(q)));bankView()};
+ view.querySelectorAll('#brows tr[data-k]').forEach(r=>r.onclick=e=>{if(e.target.closest('select'))return;const k=r.dataset.k;bSel.has(k)?bSel.delete(k):bSel.add(k);r.classList.toggle('sel',bSel.has(k));r.querySelector('input').checked=bSel.has(k);upd()});
+ view.querySelectorAll('[data-dq]').forEach(sl=>sl.onchange=async()=>{const q=all.find(x=>key(x)===sl.dataset.dq),v=+sl.value;
+  if(q._set.builtin){const o=store.get('p-diffovr',{});o[q.id]=v;store.set('p-diffovr',o)}
+  else{const S=sets.find(x=>x.id===q._sid),r=S.qs.find(x=>(x.id??'')===q.id);if(r){r.diff=v;await idb.put(S)}}
+  toast('Difficulty saved');bankView()});
+ $('#bgo').onclick=()=>go(rows.filter(q=>bSel.has(key(q))));
+ $('#rgo').onclick=()=>{const lo=Math.min(+$('#rlo').value||1,+$('#rhi').value||10),hi=Math.max(+$('#rlo').value||1,+$('#rhi').value||10),n=Math.max(1,+$('#rn').value||5);
+  const pool=all.filter(q=>q.diff>=lo&&q.diff<=hi);if(!pool.length){$('#rmsg').textContent='No questions at those levels.';return}
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  go(pool.slice(0,n))};
+}
+
+/* ---------- upload view ---------- */
+function uploadView(){
+ view.innerHTML=`<div class="card pad"><h3 style="margin-top:0">1. Choose your files</h3>
+ <div class="row" style="align-items:flex-start;gap:20px"><label class="f" style="flex:1;min-width:240px">Question paper PDF (required)<input type="file" id="fq" accept="application/pdf"></label>
+ <label class="f" style="flex:1;min-width:240px">Mark scheme PDF (optional, gives answers and feedback)<input type="file" id="fm" accept="application/pdf"></label></div>
+ <div class="row" style="margin-top:14px"><label class="f">Paper type<select id="ptype"><option value="as2">AS structured (written answers)</option><option value="as1">AS multiple choice (A to D)</option><option value="a4">A Level structured</option></select></label>
+ <label class="f" style="flex:1;min-width:220px">Name of this set<input type="text" id="sname" placeholder="e.g. 9702 May/June 2021 Paper 22"></label></div>
+ <details style="margin-top:12px"><summary>Advanced settings</summary><div class="row" style="margin-top:10px">
+ <label class="f">Question numbers within (% of page width)<input type="number" id="zone" value="14" min="5" max="40" style="width:110px"></label>
+ <label class="f">Ignore top of question pages (%)<input type="number" id="qtop" value="6" min="0" max="25" style="width:110px"></label>
+ <label class="f">Ignore bottom (%)<input type="number" id="bot" value="6" min="0" max="25" style="width:110px"></label>
+ <label class="f">Ignore top of mark scheme pages (%)<input type="number" id="mtop" value="11" min="0" max="30" style="width:110px"></label>
+ <label class="f">First question page<input type="number" id="from" value="1" min="1" style="width:100px"></label></div></details>
+ <div class="row" style="margin-top:16px"><button class="btn primary" id="split">2. Split into questions</button><span class="muted small" id="st"></span></div></div>
+ <div id="prev"></div>
+ <div class="card pad" style="margin-top:16px"><h3 style="margin-top:0">How the splitting works</h3><p class="muted" style="margin:0">The site looks for question numbers 1, 2, 3 … in the left margin of text based PDFs (the normal Cambridge layout), reads the marks from [Total: n] or the [n] marks at the end of each part, and cuts the paper into one picture per question. It matches mark scheme rows by question number. Scanned PDFs without selectable text cannot be split. Check the preview and fix marks before you save. Everything stays in your browser.</p></div>`;
+ $('#split').onclick=doSplit;
+}
+async function doSplit(){
+ const fq=$('#fq').files[0],fm=$('#fm').files[0];const st=$('#st');
+ if(!fq){st.textContent='Choose the question paper PDF first.';return}
+ if(!window.pdfjsLib){st.textContent='The PDF reader did not load. Check your internet connection and reload.';return}
+ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const o={qpTop:(+$('#qtop').value||6)/100,msTop:(+$('#mtop').value||11)/100,bot:(+$('#bot').value||6)/100},zone=(+$('#zone').value||14)/100,from=Math.max(0,(+$('#from').value||1)-1);
+ const type=$('#ptype').value,mcq=type==='as1';
+ $('#split').disabled=true;pcache.clear();$('#prev').innerHTML='';
+ try{
+  st.textContent='Reading the question paper…';
+  const pq=await openPdf(fq),P=await readPages(pq,(i,n)=>st.textContent=`Reading question paper page ${i} of ${n}…`);
+  limits(P,'qp',o);
+  const starts=findStarts(P,from,/^\d{1,2}$/,zone);
+  if(!starts.length){st.textContent='No question numbers were found. This PDF may be scanned, or the numbers sit outside the left margin zone. Try a larger percentage under Advanced settings.';return}
+  const regs=makeRegions(P,starts,'qp');
+  const qs=[];
+  for(const r of regs){st.textContent=`Cutting question ${r.n} of ${regs.length}…`;qs.push({id:'q'+r.n,num:r.n,marks:mcq?1:(r.marks||1),qImgs:[await cropRegions(P,r.regs,1.5)],aImgs:null,key:null,txt:r.txt,estimated:!mcq&&!r.marks})}
+  pcache.clear();
+  let msInfo='No mark scheme added. You can still practise and mark yourself with your own answers.';
+  if(fm){
+   st.textContent='Reading the mark scheme…';
+   const pm=await openPdf(fm),M=await readPages(pm,(i,n)=>st.textContent=`Reading mark scheme page ${i} of ${n}…`);
+   limits(M,'ms',o);
+   if(mcq){const key=mcqKey(M,0);let c=0;qs.forEach(q=>{if(key[q.num]){q.key=key[q.num];c++}});msInfo=`Answer key matched for ${c} of ${qs.length} questions.`}
+   else{
+    let ms0=M.findIndex(p=>/Guidance/.test(p.text)&&/Answer/.test(p.text));if(ms0<0)ms0=0;
+    const ss=findStarts(M,ms0,/^\d{1,2}(\([a-z]{1,4}\))*$/,Math.max(zone,.2));
+    const mr=makeRegions(M,ss,'ms');let c=0;
+    for(const r of mr){const q=qs.find(x=>x.num===r.n);if(q){st.textContent=`Cutting mark scheme ${r.n}…`;q.aImgs=[await cropRegions(M,r.regs,1.5)];q.ansTxt=r.txt;c++}}
+    msInfo=`Mark scheme matched for ${c} of ${qs.length} questions.${c<qs.length?' Unmatched questions will ask you to mark yourself.':''}`;
+   }
+  }
+  qs.forEach(q=>{q.type=type==='as1'?'mcq':'text';const e=qDiff(q);q.diff=e.d;q.diffAuto=e.d;q.why=e.why});
+  upl={qs,type,name:$('#sname').value.trim()||fq.name.replace(/\.pdf$/i,''),msInfo};
+  st.textContent='';previewUpload();
+ }catch(e){console.error(e);st.textContent='Something went wrong while reading the PDF: '+(e.message||e)}
+ finally{$('#split').disabled=false;pcache.clear()}
+}
+function previewUpload(){
+ const {qs,msInfo}=upl;
+ $('#prev').innerHTML=`<div class="card pad" style="margin-top:16px"><h3 style="margin-top:0">3. Check the questions · Found ${qs.length}</h3>
+ <p class="muted" style="margin:0 0 10px">${msInfo} Marks come from the paper. Each question will get the next number in the question bank, and the difficulty is an automatic estimate from marks, command words, parts and the mark scheme, so change any you disagree with. Remove a question that was cut badly.</p>
+ <div class="tbl"><table><thead><tr><th>Q</th><th>Preview</th><th>Marks</th><th>Difficulty 1 to 10</th><th>Answer</th><th></th></tr></thead><tbody>${qs.map((q,i)=>`<tr><td>${q.num}</td><td><img class="thumb" alt="Question ${q.num}" src="${q.qImgs[0]}"></td>
+ <td><input type="number" min="1" max="40" value="${q.marks}" data-m="${i}" style="width:70px">${q.estimated?'<div class="small muted">not found</div>':''}</td>
+ <td><input type="number" min="1" max="10" value="${q.diff}" data-d="${i}" class="dsel"><div class="small muted">${esc(q.why||'')}</div></td>
+ <td>${q.aImgs?'<span class="pill ok">Mark scheme</span>':q.key?`<span class="pill ok">Key ${q.key}</span>`:'<span class="pill warn">None</span>'}</td><td><button class="btn sm danger" data-rm="${i}">Remove</button></td></tr>`).join('')}</tbody></table></div>
+ <div class="row" style="margin-top:14px"><button class="btn primary" id="save">Save set and add to question bank</button></div></div>`;
+ document.querySelectorAll('[data-m]').forEach(i=>i.oninput=()=>{const q=qs[+i.dataset.m];q.marks=Math.max(1,+i.value||1);if(q.diff===q.diffAuto){const e=qDiff(q);q.diff=q.diffAuto=e.d;q.why=e.why;const di=document.querySelector('[data-d="'+i.dataset.m+'"]');if(di)di.value=q.diff}});
+ document.querySelectorAll('[data-d]').forEach(i=>i.oninput=()=>{qs[+i.dataset.d].diff=Math.max(1,Math.min(10,+i.value||1))});
+ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{qs.splice(+b.dataset.rm,1);previewUpload()});
+ $('#save').onclick=async()=>{
+  const p=PRESETS.find(x=>x.id===upl.type);
+  const set={id:'u'+Date.now(),name:upl.name,created:Date.now(),paper:upl.type,mpm:p.mpm,qs:upl.qs.map(q=>({...q,type:upl.type==='as1'?'mcq':'text'}))};
+  await idb.put(set);curSet=set.id;sel=new Set(set.qs.map(q=>'q'+q.num));topicF='all';toast('Saved');location.hash='bank';
+ };
+}
+route();
+</script>
+
+</body></html>
